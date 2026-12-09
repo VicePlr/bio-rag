@@ -263,7 +263,25 @@ Split composition (`seed=42`): **`800 Answerable`** (`2-Hop: 267` · `3-Hop: 266
 
 > Open [`benchmarks/bio_inspired_rag/bio_rag_results_table.html`](./benchmarks/bio_inspired_rag/bio_rag_results_table.html) in any browser for the full interactive dark-themed 18-metric `MuSiQue` comparison dashboard.
 
-### B. Cross-Dataset Open-Corpus Summary (`HotpotQA`, `2WikiMultiHopQA`, `MuSiQue-Full`)
+### B. Head-to-Head vs. Official `LinearRAG` on `MuSiQue-Full` Open-Corpus (`10,347` Passages; `N = 1,000`)
+
+Evaluated on the exact same `10,347`-passage `MuSiQue-Full` Open-Corpus split (`seed=42`, `800 Answerable` + `200 Unanswerable`) using Official `LinearRAG` (`src/LinearRAG.py`, `spacy_model="en_core_web_trf"`, `max_iterations=5`, `passage_ratio=2.0`, `iteration_threshold=0.1`, `top_k_sentence=4`, `damping=0.5`, `100.0%` `igraph` `prpack` equivalence):
+
+| System / Configuration | Tier | Overall `All@5 / All@20` | `2-Hop` `All@5 / All@20` | `3-Hop` `All@5 / All@20` | `4-Hop` `All@5 / All@20` | `4hop1` (`166`) `All@5 / @20` | `4hop2` (`44`) `All@5 / @20` | `4hop3` (`57`) `All@5 / @20` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `LinearRAG` (Matched `BGE-base` + `en_core_web_trf`) | `0-CE` | `14.00% / 35.50%` | `36.33% / 67.04%` | `5.64% / 30.08%` | `0.00% / 9.36%` | `0.00% / 9.64%` | `0.00% / 6.82%` | `0.00% / 10.53%` |
+| `LinearRAG` + Coref + Multi-Scale Wave (`BGE-base`) | `0-CE` | `13.63% / 37.12%` | `37.08% / 69.66%` | `3.76% / 32.71%` | `0.00% / 8.99%` | `0.00% / 9.04%` | `0.00% / 4.55%` | `0.00% / 12.28%` |
+| **Official Paper `LinearRAG` (`all-mpnet-base-v2` + `en_core_web_trf`)** | `0-CE` | `17.25% / 41.62%` | `45.69% / 71.91%` | `6.02% / 42.11%` | `0.00% / 10.86%` | `0.00% / 7.23%` | `0.00% / 6.82%` | `0.00% / 24.56%` |
+| **`Bio-RAG v3.2` (`4-Hop Multi-Root DAG + Beam-2`)** | **`0-CE`** | **`23.25% / 56.75%`** | **`56.18% / 88.39%`** | **`12.41% / 55.64%`** | **`1.12% / 26.22%`** | **`0.60% / 21.69%`** | **`0.00% / 11.36%`** | **`3.51% / 52.63%`** |
+| `LinearRAG` (Matched `BGE-base`) + `CA1` Cross-Encoder | `+CA1` | `20.50% / 37.88%` | `51.31% / 68.54%` | `10.15% / 34.21%` | `0.00% / 10.86%` | `0.00% / 12.05%` | `0.00% / 6.82%` | `0.00% / 10.53%` |
+| **`Full Bio-RAG v3.2` (`4-Hop DAG + Uncapped Crisp CA1`)** | **`+CA1`** | **`32.12% / 58.88%`** | **`68.16% / 87.27%`** | **`19.92% / 61.65%`** | **`8.24% / 27.72%`** | **`9.04% / 23.49%`** | **`0.00% / 15.91%`** | **`12.28% / 52.63%`** |
+
+* **800-Query Win / Tie / Loss Audit (`Full Bio-RAG v3.2` vs. Official `LinearRAG`):**
+  * **`All@5`**: **`+14.87%`** (`145 Wins` · `26 Losses` · `629 Ties`) — solves `22` `4-Hop` chains in Top-5 vs. **`0`** for all `LinearRAG` variants.
+  * **`All@20`**: **`+17.26%`** (`197 Wins` · `60 Losses` · `543 Ties`), including **`+28.07% All@20`** on parallel 2-root `4hop3` (`52.63%` vs. `24.56%`) and **`3.25× All@20`** on deep linear `4hop1` (`23.49%` vs. `7.23%`).
+  * **Indexing Efficiency**: `Bio-RAG v3.2` indexes `10,347` passages in **`~30s`** without SpaCy Transformer NER (`LinearRAG` `en_core_web_trf` indexing takes **`608.2s`**).
+
+### C. Cross-Dataset Open-Corpus Summary (`HotpotQA`, `2WikiMultiHopQA`, `MuSiQue-Full`)
 
 | Benchmark (`N = 1,000` each) | Unique Passages | `Bio-RAG v3.2 (0-CE)` `All@5 / All@20` | **`Full Bio-RAG v3.2 (+ Uncapped Crisp CA1)` `All@5 / All@20`** | `Recall@20` (`+CA1`) | `MRR` (`+CA1`) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
