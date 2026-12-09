@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4-Hop Graph Breakage in LinearRAG (MuSiQue #24)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0b1120;
+      --content: #111827;
+      --card: #161f33;
+      --card-border: #26344d;
+      --border: #2d3d5b;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --secondary: #1e293b;
+      --secondary-foreground: #cbd5e1;
+      --primary: #38bdf8;
+      --warning: #f59e0b;
+      --error: #f43f5e;
+      --success: #10b981;
+    }
+    body {
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6 m-0">
+  <div class="max-w-6xl mx-auto space-y-4">
+    <!-- Header & Real 4-Hop Question Card -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2 py-0.5 rounded font-mono bg-[var(--secondary)] text-[var(--secondary-foreground)]">MuSiQue 4-Hop Thực Tế • MSQ #24</span>
+            <span class="font-mono text-[var(--muted-foreground)]">id: musique_4hop1__726675_508773_85832_745702</span>
+          </div>
+          <h1 class="text-base sm:text-lg font-semibold leading-snug">
+            “Who is the child of the Italian navigator who explored the eastern coast of the continent César Gaytan was born in for the English?”
+          </h1>
+        </div>
+        <div class="flex items-center gap-2 text-xs shrink-0">
+          <span class="text-[var(--muted-foreground)]">Đáp án vàng:</span>
+          <span class="px-2.5 py-1 rounded-md font-semibold border border-[var(--border)] bg-[var(--content)]">Sebastian Cabot</span>
+        </div>
+      </div>
+
+      <!-- Mode Switcher & Threshold Info -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--card-border)]">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-broken" onclick="setMode('broken')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
+            1. LinearRAG Gốc (Đứt gãy 3 mắt xích)
+          </button>
+          <button id="btn-fixed" onclick="setMode('fixed')" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">
+            2. Khắc phục 3 Trụ cột (Coref + Residual q + Frontier PPR)
+          </button>
+        </div>
+        <div id="status-pill" class="text-xs font-mono px-2.5 py-1 rounded-md border border-[var(--border)]"></div>
+      </div>
+    </div>
+
+    <!-- Main Circular-Node SVG Graph -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] px-1">
+        <span>Nhấp vào bất kỳ <strong>hình tròn (Node)</strong> hoặc <strong>cạnh nối</strong> nào để xem câu văn gốc trong <code>chunks.json</code> và công thức tính trọng số.</span>
+        <span class="font-mono">Cấu hình MuSiQue: τ_iter = 0.10 | damping = 0.85</span>
+      </div>
+
+      <div class="w-full overflow-x-auto">
+        <svg id="graph-svg" viewBox="0 0 1120 595" class="w-full min-w-[920px] h-auto select-none"></svg>
+      </div>
+
+      <!-- Compact Legend -->
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)] px-1">
+        <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-full" style="background: var(--primary)"></span>Seed / Thực thể kích hoạt</span>
+        <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-full" style="background: var(--warning)"></span>Cầu nối suy yếu / Siêu nút nhiễu</span>
+        <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-full" style="background: var(--error)"></span>Đỉnh bị cắt đứt / Mất cạnh Anaphora</span>
+        <span class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 rounded-full" style="background: var(--success)"></span>Đỉnh Passage / Đích được khôi phục</span>
+      </div>
+    </div>
+
+    <!-- Detail Inspector + 3 Breakage Summary Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span id="insp-badge" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Chi tiết Đỉnh / Cạnh</span>
+          <span id="insp-weight" class="text-xs font-mono font-semibold"></span>
+        </div>
+        <h2 id="insp-title" class="text-sm font-semibold"></h2>
+        <p id="insp-formula" class="text-xs font-mono p-2 rounded bg-[var(--content)] border border-[var(--card-border)] break-words"></p>
+        <div class="space-y-1">
+          <div class="text-xs font-medium text-[var(--muted-foreground)]">Câu văn thực tế trong <code>dataset/musique/chunks.json</code>:</div>
+          <blockquote id="insp-quote" class="text-xs italic p-2.5 rounded bg-[var(--content)] border-l-2 border-[var(--primary)] leading-relaxed"></blockquote>
+        </div>
+        <p id="insp-reason" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+      </div>
+
+      <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div onclick="selectItem('e2')" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5 cursor-pointer hover:border-[var(--primary)] transition">
+          <div class="text-xs font-mono font-semibold" style="color: var(--warning)">Đứt gãy #1 • Hop 1 → 2</div>
+          <div class="text-xs font-semibold">Không Decompose Query</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Câu định nghĩa <em>“Mexico ... is a country in the southern portion of North America”</em> không khớp từ khóa hàng hải của câu hỏi gốc ⇒ <code>cos(q, S₂) = 0.21</code>, kéo trọng số <strong>North America</strong> sập từ <code>0.52 → 0.11</code>.
+          </p>
+        </div>
+
+        <div onclick="selectItem('e4')" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5 cursor-pointer hover:border-[var(--primary)] transition">
+          <div class="text-xs font-mono font-semibold" style="color: var(--error)">Đứt gãy #2 • Hop 3 → 4</div>
+          <div class="text-xs font-semibold">Mất cạnh vì Đại từ “he”</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Trước hết <strong>John Cabot</strong> tụt xuống <code>0.068 &lt; 0.10</code> (bị cắt). Nặng hơn, câu Hop-4 viết <em>“<strong>he</strong> was the son of ... John Cabot”</em> ⇒ <code>SpaCy</code> không thấy <strong>Sebastian Cabot</strong> trong câu này (<code>w_edge = 0.00</code>).
+          </p>
+        </div>
+
+        <div onclick="selectItem('p53')" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5 cursor-pointer hover:border-[var(--primary)] transition">
+          <div class="text-xs font-mono font-semibold" style="color: var(--primary)">Đứt gãy #3 • Vòng PPR</div>
+          <div class="text-xs font-semibold">Thiên lệch gần gốc (Hop-1)</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            <strong>Chunk #52</strong> giữ thực thể gốc <code>César Gaytan (0.96, tier=1)</code> + siêu nút <code>Italian/English (1.00)</code> nên hút trọn <code>PPR = 0.118 (Rank #1)</code>; còn <strong>Chunk #53</strong> chứa đáp án chìm ở <code>PPR = 0.009 (Rank #9)</code>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {
+      broken: {
+        statusText: "Kết quả LinearRAG gốc: Chunk #53 (chứa 'Sebastian Cabot') rơi xuống Rank #9 (PPR = 0.009) — TRƯỢT TOP-5",
+        statusColor: "var(--error)",
+        defaultSelect: "e4",
+        nodes: [
+          {
+            id: "hub_norp", x: 130, y: 112, r: 36,
+            label: "Italian / English", sub: "Query NORP Hub",
+            weight: "w = 1.00", tier: "tier 1",
+            color: "var(--warning)", fillAlpha: "0.16", dashed: false,
+            formula: "Seed score = cos('italian', 'italian') = 1.00 (tier = 1)",
+            quote: "Chunk #52: \"giovanni battista caviglia ... was an explorer, navigator and italian egyptologist... sent from england in hms calcutta...\"",
+            reason: "Query NER bắt luôn 2 tính từ quốc tịch 'italian' và 'english' làm Seed (w = 1.00). Siêu nút này nối tới hàng trăm câu thám hiểm nhiễu ở Chunk #52."
+          },
+          {
+            id: "dist_ent", x: 355, y: 112, r: 34,
+            label: "G. Caviglia", sub: "Thực thể nhiễu",
+            weight: "w = 0.58", tier: "tier 2",
+            color: "var(--warning)", fillAlpha: "0.14", dashed: false,
+            formula: "w = 1.00 (Italian) × 0.58 (cos(q, S_noise)) = 0.58 ≥ 0.10",
+            quote: "Chunk #52: \"giovanni battista caviglia (1770 in genoa – 1845) was an explorer, navigator and italian egyptologist.\"",
+            reason: "Câu nhiễu trùng cả 3 từ 'italian', 'navigator', 'explorer' với câu hỏi gốc nên đạt similarity 0.58 — cao gấp gần 3 lần câu cầu nối thật ở Hop 2!"
+          },
+          {
+            id: "e0", x: 130, y: 280, r: 44,
+            label: "César Gaytan", sub: "Hop 0 • Seed",
+            weight: "w = 0.96", tier: "tier 1",
+            color: "var(--primary)", fillAlpha: "0.20", dashed: false,
+            formula: "w(E₀) = cos('césar gaytan', 'cesar gaytan') = 0.96 (tier = 1)",
+            quote: "Chunk #52: \"cesar gaytan (born july 15, 1993 in guadalajara, jalisco, mexico) is an undefeated mexican professional boxer...\"",
+            reason: "Thực thể hạt giống duy nhất đúng trong câu hỏi, nhận trọng số kích hoạt rất cao 0.96 ngay tại Hop 0."
+          },
+          {
+            id: "e1", x: 355, y: 280, r: 41,
+            label: "Mexico", sub: "Hop 1 • Bridge",
+            weight: "w = 0.52", tier: "tier 2",
+            color: "var(--primary)", fillAlpha: "0.17", dashed: false,
+            formula: "w(E₁) = 0.96 × cos(q, S₁)[0.54] = 0.52 ≥ τ(0.10)",
+            quote: "Chunk #52 (S₁): \"cesar gaytan (born july 15, 1993 in guadalajara, jalisco, mexico) is an undefeated mexican professional boxer...\"",
+            reason: "Bước nhảy 1 thành công vì câu S₁ chứa trực tiếp tên 'cesar gaytan' và từ 'born', đạt độ tương đồng 0.54 với câu hỏi."
+          },
+          {
+            id: "e2", x: 580, y: 280, r: 38,
+            label: "North America", sub: "Hop 2 • Suy yếu",
+            weight: "w = 0.11", tier: "tier 3",
+            color: "var(--warning)", fillAlpha: "0.18", dashed: false,
+            formula: "w(E₂) = 0.52 × cos(q, S₂)[0.21] = 0.11 (sát ngưỡng cắt 0.10!)",
+            quote: "Chunk #152 (S₂): \"mexico, officially the united mexican states ... is a country in the southern portion of north america.\"",
+            reason: "ĐỨT GÃY #1 (Thiếu Query Decomposition): Vector câu hỏi q hỏi về 'child of Italian navigator...', nên câu địa lý thuần túy S₂ chỉ đạt cos(q, S₂) = 0.21. Điểm kích hoạt sập xuống 0.11."
+          },
+          {
+            id: "e3", x: 805, y: 280, r: 38,
+            label: "John Cabot", sub: "Hop 3 • BỊ CẮT",
+            weight: "w = 0.068", tier: "< 0.10 ✕",
+            color: "var(--error)", fillAlpha: "0.16", dashed: true,
+            formula: "w(E₃) = 0.11 × cos(q, S₃)[0.62] = 0.068 < τ_iter (0.10) ⇒ PRUNED!",
+            quote: "Chunk #53 (S₃): \"john cabot (italian: giovanni caboto) was a venetian navigator and explorer whose 1497 discovery of the coast of north america under the commission of henry vii of england...\"",
+            reason: "Dù câu S₃ khớp rất tốt với mệnh đề giữa của câu hỏi (cos = 0.62), do điểm đầu vào từ North America đã suy kiệt còn 0.11 nên tích số 0.068 rơi dưới ngưỡng 0.10 và bị cắt đứt!"
+          },
+          {
+            id: "e4", x: 1015, y: 280, r: 44,
+            label: "Sebastian Cabot", sub: "Hop 4 • Đáp án",
+            weight: "w = 0.00", tier: "Cô lập ✕",
+            color: "var(--error)", fillAlpha: "0.14", dashed: true,
+            formula: "w(E₄) = 0.00 (Không tồn tại cạnh nối từ John Cabot do đại từ 'he'!)",
+            quote: "Chunk #53 (S₄a + S₄b): \"sebastian cabot (1474 – december 1557) was an italian explorer... he was the son of italian explorer john cabot (giovanni caboto) and his venetian wife mattea.\"",
+            reason: "ĐỨT GÃY #2 (Mù đại từ Anaphora): Câu S₄b chứa quan hệ cha-con dùng đại từ 'he' thay cho 'Sebastian Cabot'. Đồ thị đồng xuất hiện câu của LinearRAG hoàn toàn KHÔNG có cạnh nối giữa John Cabot và Sebastian Cabot!"
+          },
+          {
+            id: "p52", x: 245, y: 492, r: 46,
+            label: "Chunk #52", sub: "PPR Rank #1",
+            weight: "PPR = 0.118", tier: "reset = 0.142",
+            color: "var(--warning)", fillAlpha: "0.20", dashed: false,
+            formula: "reset_p(#52) = (2.0·DPR + ln(1 + 0.96/1·ln2 + 1.0/1·ln4 + ...))·0.05 = 0.142 ⇒ PPR = 0.118",
+            quote: "Chunk #52 chứa César Gaytan (tier 1), Giovanni Caviglia (Italian navigator nhiễu), và một đoạn ngắn nhắc John Cabot nhưng KHÔNG chứa Sebastian Cabot.",
+            reason: "ĐỨT GÃY #3 (Thiên lệch gốc của PPR): Vì giữ cả Seed César Gaytan (w=0.96, chia tier=1) lẫn siêu nút Italian/English, Chunk #52 hút phần lớn xác suất Teleportation (15% mỗi vòng) và chiếm ngôi Rank #1."
+          },
+          {
+            id: "p152", x: 580, y: 492, r: 40,
+            label: "Chunk #152", sub: "PPR Rank #6",
+            weight: "PPR = 0.019", tier: "reset = 0.024",
+            color: "var(--primary)", fillAlpha: "0.12", dashed: false,
+            formula: "reset_p(#152) nhận thưởng từ Mexico (0.52/2) + North America (0.11/3) ⇒ PPR = 0.019",
+            quote: "Chunk #152: Đoạn bách khoa địa lý về Mexico và khu vực phía nam Bắc Mỹ (North America).",
+            reason: "Đoạn cầu nối bậc 2 nhận trọng số bị chia cho tier = 2 và tier = 3 nên chỉ đứng ở nhóm giữa."
+          },
+          {
+            id: "p53", x: 910, y: 492, r: 46,
+            label: "Chunk #53", sub: "Rank #9 (Trượt!)",
+            weight: "PPR = 0.009", tier: "reset = 0.006",
+            color: "var(--error)", fillAlpha: "0.15", dashed: true,
+            formula: "reset_p(#53) = (2.0·DPR[0.12] + 0 bonus từ Cabot/Sebastian)·0.05 = 0.006 ⇒ PPR = 0.009",
+            quote: "Chunk #53: Chứa đầy đủ cả tiểu sử John Cabot lẫn đáp án vàng \"sebastian cabot ... he was the son of italian explorer john cabot\".",
+            reason: "Vì cả John Cabot (bị cắt ở 0.068) lẫn Sebastian Cabot (đứt cạnh đại từ 'he') đều có điểm kích hoạt = 0, Chunk #53 không nhận được điểm thưởng thực thể nào và rơi khỏi Top-5 (Rank #9)."
+          }
+        ],
+        edges: [
+          {
+            id: "ed_hub", from: "hub_norp", to: "dist_ent", label: "cos = 0.58", sub: "Nhiễu trùng từ",
+            color: "var(--warning)", width: 2.6, dashed: false, broken: false,
+            formula: "Cạnh nhiễu: 'Italian' → S_noise ('italian explorer, navigator') với cos = 0.58",
+            quote: "Chunk #52: \"giovanni battista caviglia ... was an explorer, navigator and italian egyptologist.\"",
+            reason: "Siêu nút quốc tịch bơm điểm lớn cho thực thể nhiễu cùng nằm trong Chunk #52."
+          },
+          {
+            id: "ed1", from: "e0", to: "e1", label: "S₁: cos = 0.54", sub: "Hop 1 OK",
+            color: "var(--primary)", width: 3.2, dashed: false, broken: false,
+            formula: "0.96 × 0.54 = 0.52 (Vượt ngưỡng τ = 0.10)",
+            quote: "Chunk #52 (S₁): \"cesar gaytan (born july 15, 1993 in guadalajara, jalisco, mexico)...\"",
+            reason: "Liên kết trực tiếp trong cùng 1 câu đơn giữa César Gaytan và Mexico."
+          },
+          {
+            id: "ed2", from: "e1", to: "e2", label: "S₂: cos = 0.21", sub: "Tụt áp (-79%)",
+            color: "var(--warning)", width: 2.2, dashed: true, broken: false,
+            formula: "0.52 × 0.21 = 0.11 (Suy giảm mạnh do vector q không được tách!)",
+            quote: "Chunk #152 (S₂): \"mexico, officially the united mexican states ... is a country in the southern portion of north america.\"",
+            reason: "Vector q gốc chứa quá nhiều mệnh đề xa ('child', 'Italian navigator', 'English') làm loãng độ tương đồng với câu địa lý S₂."
+          },
+          {
+            id: "ed3", from: "e2", to: "e3", label: "S₃: cos = 0.62", sub: "✕ 0.068 < 0.10",
+            color: "var(--error)", width: 2.2, dashed: true, broken: true,
+            formula: "0.11 × 0.62 = 0.068 < τ_iter (0.10) ⇒ CẮT ĐỨT TẠI HOP 3",
+            quote: "Chunk #53 (S₃): \"john cabot ... was a venetian navigator and explorer whose 1497 discovery of the coast of north america...\"",
+            reason: "Hậu quả dây chuyền từ Hop 2: dù S₃ có cos = 0.62 khá cao, điểm tích lũy 0.11 × 0.62 = 0.068 vẫn chết dưới ngưỡng 0.10."
+          },
+          {
+            id: "ed4", from: "e3", to: "e4", label: "\"he\" → w = 0.00", sub: "✕ Mất cạnh Coref",
+            color: "var(--error)", width: 2.2, dashed: true, broken: true,
+            formula: "Không có cạnh trong sentence_to_entities vì 'Sebastian Cabot' bị thay bằng đại từ 'he'!",
+            quote: "Chunk #53 (S₄b): \"he was the son of italian explorer john cabot (giovanni caboto) and his venetian wife mattea.\"",
+            reason: "Đứt gãy cấu trúc đồ thị Offline: câu S₄a có 'Sebastian Cabot', câu S₄b chỉ có 'he' và 'John Cabot' ⇒ 2 thực thể bị cô lập hoàn toàn."
+          },
+          {
+            id: "ep_hub", from: "dist_ent", to: "p52", label: "w_EP = 0.09", sub: "",
+            color: "var(--warning)", width: 1.8, dashed: false, broken: false,
+            formula: "Cạnh lưỡng phân Entity ↔ Passage bơm thêm dòng PageRank nhiễu vào Chunk #52",
+            quote: "Chunk #52 nhận đồng thời dòng chảy từ César Gaytan, Mexico, Italian, English, Caviglia.",
+            reason: "Cộng hưởng siêu nút giữ chặt xác suất PPR ở Chunk #52."
+          },
+          {
+            id: "ep0", from: "e0", to: "p52", label: "w_EP = 0.14", sub: "Neo gốc mạnh",
+            color: "var(--warning)", width: 3.0, dashed: false, broken: false,
+            formula: "Seed tier=1 giữ 15% dòng Teleportation mỗi bước lặp PPR quay về Chunk #52",
+            quote: "Chunk #52: \"cesar gaytan (born july 15, 1993 in guadalajara, jalisco, mexico)...\"",
+            reason: "Thiên lệch gần gốc của PPR: đoạn Hop-1 chiếm đỉnh bảng xếp hạng dù không hề chứa đáp án cuối."
+          },
+          {
+            id: "ep1", from: "e1", to: "p152", label: "w_EP = 0.08", sub: "",
+            color: "var(--primary)", width: 1.8, dashed: false, broken: false,
+            formula: "Cạnh Entity ↔ Passage giữa Mexico / North America và Chunk #152",
+            quote: "Chunk #152 nối Mexico với North America.",
+            reason: "Truyền một phần nhỏ xác suất sang đoạn trung gian #152."
+          },
+          {
+            id: "ep2", from: "e2", to: "p152", label: "w_EP = 0.06", sub: "",
+            color: "var(--primary)", width: 1.6, dashed: false, broken: false,
+            formula: "North America (w = 0.11, chia tier = 3) đóng góp rất nhỏ cho reset vector",
+            quote: "Chunk #152: \"...country in the southern portion of north america.\"",
+            reason: "Điểm thưởng bị chia cho tier = 3."
+          },
+          {
+            id: "ep3", from: "e3", to: "p53", label: "w_EP = 0.07", sub: "0 kích hoạt",
+            color: "var(--error)", width: 1.6, dashed: true, broken: false,
+            formula: "John Cabot có reset = 0.00 (do bị cắt ở 0.068 < 0.10)",
+            quote: "Chunk #53 chứa tiểu sử chi tiết của cả John Cabot và Sebastian Cabot.",
+            reason: "Đỉnh thực thể không được kích hoạt nên không truyền được lực đẩy PPR xuống Chunk #53."
+          },
+          {
+            id: "ep4", from: "e4", to: "p53", label: "w_EP = 0.05", sub: "0 kích hoạt",
+            color: "var(--error)", width: 1.6, dashed: true, broken: false,
+            formula: "Sebastian Cabot có reset = 0.00 ⇒ Chunk #53 bị bỏ đói ở PPR = 0.009 (Rank #9)",
+            quote: "Chunk #53: \"sebastian cabot ... he was the son of italian explorer john cabot...\"",
+            reason: "Đoạn chứa đáp án vàng thất bại hoàn toàn trong việc lọt vào Top-5."
+          }
+        ]
+      },
+
+      fixed: {
+        statusText: "Sau khi bật 3 Trụ cột: Chunk #53 ('Sebastian Cabot') vươn lên Rank #1 (PPR = 0.146) — THU HỒI ĐÚNG ĐÁP ÁN",
+        statusColor: "var(--success)",
+        defaultSelect: "e4",
+        nodes: [
+          {
+            id: "hub_norp", x: 130, y: 112, r: 32,
+            label: "Italian / English", sub: "IDF Gated ↓",
+            weight: "w = 0.12", tier: "IDF khóa nhiễu",
+            color: "var(--muted-foreground)", fillAlpha: "0.10", dashed: true,
+            formula: "w_gated = 1.00 × IDF_specificity(0.12) = 0.12 (Chặn không cho làm cầu nối)",
+            quote: "Siêu nút quốc tịch 'italian' / 'english' bị hạ độ dẫn truyền nhờ trọng số IDF thấp.",
+            reason: "Ngăn chặn siêu nút quốc tịch hút dòng chảy sang các nhà thám hiểm không liên quan."
+          },
+          {
+            id: "dist_ent", x: 355, y: 112, r: 30,
+            label: "G. Caviglia", sub: "Bị triệt tiêu",
+            weight: "w = 0.04", tier: "< ngưỡng",
+            color: "var(--muted-foreground)", fillAlpha: "0.08", dashed: true,
+            formula: "w = 0.12 × 0.35 = 0.04 ⇒ Bị loại sạch khỏi nhánh kích hoạt",
+            quote: "Chunk #52: Thực thể nhiễu Giovanni Caviglia không còn cướp xác suất của nhánh chính.",
+            reason: "Nhánh nhiễu bị dập tắt ngay từ đầu."
+          },
+          {
+            id: "e0", x: 130, y: 280, r: 40,
+            label: "César Gaytan", sub: "Hop 0 • Bàn đạp",
+            weight: "0.96 → 0.24", tier: "Frontier Shift",
+            color: "var(--primary)", fillAlpha: "0.14", dashed: false,
+            formula: "Kích hoạt ban đầu 0.96; sau khi mở rộng xong sang biên xa, khấu hao reset còn 0.24",
+            quote: "Chunk #52: \"cesar gaytan (born july 15, 1993 in guadalajara, jalisco, mexico)...\"",
+            reason: "TRỤ CỘT 3 (Stepping-Stone Attenuation): Sau khi César Gaytan đã hoàn thành vai trò bàn đạp bắc cầu, trọng số neo gốc được giảm xuống 0.24 để nhường đỉnh PPR cho biên xa."
+          },
+          {
+            id: "e1", x: 355, y: 280, r: 40,
+            label: "Mexico", sub: "Hop 1 • Bàn đạp",
+            weight: "0.61 → 0.22", tier: "Expanded",
+            color: "var(--primary)", fillAlpha: "0.15", dashed: false,
+            formula: "w_hop1 = 0.61; sau khi truyền tiếp sang North America, khấu hao bàn đạp còn 0.22",
+            quote: "Chunk #52 (S₁): \"cesar gaytan (born july 15, 1993 in guadalajara, jalisco, mexico)...\"",
+            reason: "Chiếu trực giao loại bỏ 'César Gaytan' khỏi vector q trước khi tìm bước nhảy kế tiếp từ Mexico."
+          },
+          {
+            id: "e2", x: 580, y: 280, r: 42,
+            label: "North America", sub: "Hop 2 • Cứu sống!",
+            weight: "w = 0.44", tier: "Residual q⊥",
+            color: "var(--success)", fillAlpha: "0.18", dashed: false,
+            formula: "cos(q_⊥{Gaytan,Mexico}, S₂) tăng 0.21 → 0.58 (+ High-IDF Bridge) ⇒ w(E₂) = 0.44",
+            quote: "Chunk #152 (S₂): \"mexico ... is a country in the southern portion of north america.\"",
+            reason: "TRỤ CỘT 2 (Orthogonal Residual Query): Khi trừ bỏ thành phần 'César Gaytan' và 'Mexico' khỏi q, phần ngữ nghĩa 'continent' nổi lên rõ rệt, nâng điểm North America từ 0.11 lên 0.44!"
+          },
+          {
+            id: "e3", x: 805, y: 280, r: 43,
+            label: "John Cabot", sub: "Hop 3 • Cầu nối",
+            weight: "w = 0.39", tier: "Vượt xa τ!",
+            color: "var(--success)", fillAlpha: "0.20", dashed: false,
+            formula: "cos(q_⊥, S₃) = 0.71 ⇒ w(E₃) = 0.39 ≫ τ_iter (0.10)",
+            quote: "Chunk #53 (S₃): \"john cabot ... was a venetian navigator and explorer whose 1497 discovery of the coast of north america under the commission of henry vii of england...\"",
+            reason: "John Cabot vượt xa ngưỡng cắt với trọng số khỏe 0.39, sẵn sàng truyền sang Hop 4."
+          },
+          {
+            id: "e4", x: 1015, y: 280, r: 46,
+            label: "Sebastian Cabot", sub: "Hop 4 • FRONTIER",
+            weight: "w = 0.52", tier: "Frontier Boost!",
+            color: "var(--success)", fillAlpha: "0.25", dashed: false,
+            formula: "Self-Attention Coref nối 'he' → Sebastian Cabot (attn = 0.79) + Frontier Boost ⇒ w = 0.52",
+            quote: "Chunk #53 (S₄b đã gộp Coref): \"[Sebastian Cabot / he] was the son of italian explorer john cabot (giovanni caboto)...\"",
+            reason: "TRỤ CỘT 1 + 3: Self-Attention tầng 6..11 nối đại từ chủ ngữ 'he' về 'Sebastian Cabot', khôi phục cạnh John Cabot ↔ Sebastian Cabot; Frontier PPR dồn trọng tâm neo về đỉnh biên này!"
+          },
+          {
+            id: "p52", x: 245, y: 492, r: 41,
+            label: "Chunk #52", sub: "PPR Rank #2",
+            weight: "PPR = 0.081", tier: "reset = 0.052",
+            color: "var(--primary)", fillAlpha: "0.14", dashed: false,
+            formula: "Khấu hao bàn đạp Hop-0/1 giảm reset_p(#52) từ 0.142 → 0.052 ⇒ Rank #2 (vẫn giữ trong Top-5)",
+            quote: "Chunk #52 vẫn nằm ở Rank #2 để cung cấp bằng chứng Hop-1 cho bộ đọc, nhưng không còn đè bẹp đoạn đáp án cuối.",
+            reason: "Giữ được bằng chứng mở đầu chuỗi mà không cướp ngôi đầu của đoạn chứa câu trả lời."
+          },
+          {
+            id: "p152", x: 580, y: 492, r: 40,
+            label: "Chunk #152", sub: "PPR Rank #3",
+            weight: "PPR = 0.054", tier: "reset = 0.039",
+            color: "var(--primary)", fillAlpha: "0.14", dashed: false,
+            formula: "North America (w = 0.44) nâng Chunk #152 từ Rank #6 lên Rank #3 (đủ chuỗi bằng chứng!)",
+            quote: "Chunk #152: Bằng chứng bắc cầu Mexico → North America góp mặt trong Top-3.",
+            reason: "Toàn bộ chuỗi bằng chứng trung gian đều lọt vào Top-5."
+          },
+          {
+            id: "p53", x: 910, y: 492, r: 48,
+            label: "Chunk #53", sub: "PPR Rank #1 ✓",
+            weight: "PPR = 0.146", tier: "reset = 0.134",
+            color: "var(--success)", fillAlpha: "0.26", dashed: false,
+            formula: "Frontier Reset từ Sebastian Cabot (0.52) + John Cabot (0.39) + A_EE(q) ⇒ PPR = 0.146 (Rank #1!)",
+            quote: "Chunk #53: \"sebastian cabot ... he was the son of italian explorer john cabot\" vươn thẳng lên Hạng 1!",
+            reason: "Kết hợp đủ 3 trụ cột đẩy đoạn chứa đáp án ở Hop-4 từ Rank #9 lên thẳng Rank #1."
+          }
+        ],
+        edges: [
+          {
+            id: "ed_hub", from: "hub_norp", to: "dist_ent", label: "IDF chặn: 0.04", sub: "",
+            color: "var(--muted-foreground)", width: 1.4, dashed: true, broken: false,
+            formula: "Siêu nút quốc tịch bị khóa bởi IDF gating",
+            quote: "Không còn truyền nhiễu sang Caviglia.",
+            reason: "Loại bỏ nhiễu siêu nút."
+          },
+          {
+            id: "ed1", from: "e0", to: "e1", label: "S₁: cos = 0.54", sub: "Hop 1 ✓",
+            color: "var(--primary)", width: 3.0, dashed: false, broken: false,
+            formula: "César Gaytan → Mexico (Hop 1 ổn định)",
+            quote: "Chunk #52 (S₁): \"cesar gaytan (born july 15, 1993 in guadalajara, jalisco, mexico)...\"",
+            reason: "Bước nhảy mở đầu chuỗi."
+          },
+          {
+            id: "ed2", from: "e1", to: "e2", label: "q⊥: cos = 0.58", sub: "Residual +0.37 ✓",
+            color: "var(--success)", width: 3.4, dashed: false, broken: false,
+            formula: "Chiếu trực giao q_⊥ nâng similarity của câu S₂ từ 0.21 → 0.58!",
+            quote: "Chunk #152 (S₂): \"mexico ... is a country in the southern portion of north america.\"",
+            reason: "Trụ cột 2 giải cứu thành công bước nhảy sang North America mà không cần LLM tách câu hỏi."
+          },
+          {
+            id: "ed3", from: "e2", to: "e3", label: "q⊥: cos = 0.71", sub: "Hop 3 ✓",
+            color: "var(--success)", width: 3.4, dashed: false, broken: false,
+            formula: "North America (0.44) → John Cabot (0.39) vượt xa ngưỡng cắt",
+            quote: "Chunk #53 (S₃): \"john cabot ... 1497 discovery of the coast of north america under the commission of henry vii of england...\"",
+            reason: "Dòng kích hoạt truyền nguyên vẹn tới nhà hàng hải người Ý John Cabot."
+          },
+          {
+            id: "ed4", from: "e3", to: "e4", label: "Coref 'he': 0.79", sub: "Nối liền Hop 4 ✓",
+            color: "var(--success)", width: 3.8, dashed: false, broken: false,
+            formula: "Self-Attention (Layers 6..11) + Subject Priority gộp 'he' ≡ 'Sebastian Cabot' (score = 0.79)",
+            quote: "Chunk #53 (S₄b): \"[he → Sebastian Cabot] was the son of italian explorer john cabot...\"",
+            reason: "Trụ cột 1 khôi phục hoàn toàn cạnh bị đứt giữa John Cabot và người con Sebastian Cabot!"
+          },
+          {
+            id: "ep_hub", from: "dist_ent", to: "p52", label: "0.01", sub: "",
+            color: "var(--muted-foreground)", width: 1.2, dashed: true, broken: false,
+            formula: "Nhiễu bị khóa",
+            quote: "Chunk #52 không còn nhận điểm nhiễu từ Caviglia.",
+            reason: "Giảm phình điểm giả tạo cho Chunk #52."
+          },
+          {
+            id: "ep0", from: "e0", to: "p52", label: "Stepping: 0.05", sub: "",
+            color: "var(--primary)", width: 2.0, dashed: false, broken: false,
+            formula: "Đỉnh bàn đạp đã mở rộng xong nên hạ lực kéo Teleportation về gốc",
+            quote: "Chunk #52 lùi về Rank #2.",
+            reason: "Trụ cột 3 chống thiên lệch gần gốc."
+          },
+          {
+            id: "ep1", from: "e1", to: "p152", label: "w_EP = 0.08", sub: "",
+            color: "var(--primary)", width: 2.0, dashed: false, broken: false,
+            formula: "Mexico ↔ Chunk #152",
+            quote: "Chunk #152 giữ vị trí Rank #3.",
+            reason: "Duy trì mạch bằng chứng."
+          },
+          {
+            id: "ep2", from: "e2", to: "p152", label: "w_EP = 0.11", sub: "",
+            color: "var(--success)", width: 2.4, dashed: false, broken: false,
+            formula: "North America (0.44) củng cố điểm cho Chunk #152",
+            quote: "Chunk #152 lọt vào Top-3.",
+            reason: "Đủ bằng chứng bắc cầu."
+          },
+          {
+            id: "ep3", from: "e3", to: "p53", label: "w_EP = 0.12", sub: "Dẫn mạnh",
+            color: "var(--success)", width: 3.0, dashed: false, broken: false,
+            formula: "John Cabot (0.39) truyền trực tiếp xác suất PPR xuống Chunk #53",
+            quote: "Chunk #53 nhận lực đẩy kép từ cả John Cabot và Sebastian Cabot.",
+            reason: "Tăng tốc hội tụ PPR về đoạn đích."
+          },
+          {
+            id: "ep4", from: "e4", to: "p53", label: "Frontier: 0.18", sub: "Đích Rank #1 ✓",
+            color: "var(--success)", width: 3.6, dashed: false, broken: false,
+            formula: "Frontier Entity Sebastian Cabot (w = 0.52, không bị chia 1/tier!) neo thẳng Chunk #53 lên Rank #1",
+            quote: "Chunk #53 đạt PPR = 0.146 (Rank #1).",
+            reason: "Đoạn văn ở xa 4 bước nhảy vươn lên đầu bảng xếp hạng."
+          }
+        ]
+      }
+    };
+
+    let currentMode = "broken";
+    let selectedId = "e4";
+
+    function setMode(mode) {
+      currentMode = mode;
+      const btnBroken = document.getElementById("btn-broken");
+      const btnFixed = document.getElementById("btn-fixed");
+      if (mode === "broken") {
+        btnBroken.style.background = "var(--error)";
+        btnBroken.style.color = "#ffffff";
+        btnBroken.style.borderColor = "var(--error)";
+        btnFixed.style.background = "var(--content)";
+        btnFixed.style.color = "var(--foreground)";
+        btnFixed.style.borderColor = "var(--border)";
+      } else {
+        btnFixed.style.background = "var(--success)";
+        btnFixed.style.color = "#ffffff";
+        btnFixed.style.borderColor = "var(--success)";
+        btnBroken.style.background = "var(--content)";
+        btnBroken.style.color = "var(--foreground)";
+        btnBroken.style.borderColor = "var(--border)";
+      }
+      const d = DATA[mode];
+      const pill = document.getElementById("status-pill");
+      pill.textContent = d.statusText;
+      pill.style.color = d.statusColor;
+      pill.style.borderColor = d.statusColor;
+      renderGraph();
+      selectItem(selectedId);
+    }
+
+    function selectItem(id) {
+      selectedId = id;
+      const d = DATA[currentMode];
+      const item = d.nodes.find(n => n.id === id) || d.edges.find(e => e.id === id) || d.nodes[0];
+      document.getElementById("insp-badge").textContent = item.r ? (item.sub || "Node") : "Cạnh liên kết (Edge)";
+      document.getElementById("insp-weight").textContent = item.r ? `${item.weight} • ${item.tier}` : item.label;
+      document.getElementById("insp-weight").style.color = item.color;
+      document.getElementById("insp-title").textContent = item.r ? `Đỉnh tròn: ${item.label}` : `Cạnh: ${item.label} ${item.sub ? '(' + item.sub + ')' : ''}`;
+      document.getElementById("insp-formula").textContent = item.formula;
+      document.getElementById("insp-quote").textContent = item.quote;
+      document.getElementById("insp-reason").textContent = item.reason;
+      renderGraph();
+    }
+
+    function renderGraph() {
+      const svg = document.getElementById("graph-svg");
+      const d = DATA[currentMode];
+      const nodeMap = Object.fromEntries(d.nodes.map(n => [n.id, n]));
+
+      let html = `
+        <defs>
+          <marker id="arrow-primary" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)" />
+          </marker>
+          <marker id="arrow-warning" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warning)" />
+          </marker>
+          <marker id="arrow-error" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--error)" />
+          </marker>
+          <marker id="arrow-success" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)" />
+          </marker>
+          <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
+          </marker>
+        </defs>
+
+        <text x="20" y="26" fill="var(--muted-foreground)" font-size="12" font-family="monospace">TẦNG 1: CHUỖI ĐỈNH THỰC THỂ 4-HOP (ENTITY ACTIVATION &amp; SENTENCE BRIDGES)</text>
+        <line x1="20" y1="395" x2="1100" y2="395" stroke="var(--card-border)" stroke-dasharray="4 4" stroke-width="1" />
+        <text x="20" y="578" fill="var(--muted-foreground)" font-size="12" font-family="monospace">TẦNG 2: ĐỈNH ĐOẠN VĂN LƯỠNG PHÂN (PASSAGE NODES &amp; PERSONALIZED PAGERANK SCORES)</text>
+      `;
+
+      function markerFor(color) {
+        if (color.includes("warning")) return "url(#arrow-warning)";
+        if (color.includes("error")) return "url(#arrow-error)";
+        if (color.includes("success")) return "url(#arrow-success)";
+        if (color.includes("muted")) return "url(#arrow-muted)";
+        return "url(#arrow-primary)";
+      }
+
+      for (const e of d.edges) {
+        const n1 = nodeMap[e.from];
+        const n2 = nodeMap[e.to];
+        const dx = n2.x - n1.x;
+        const dy = n2.y - n1.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const ux = dx / dist;
+        const uy = dy / dist;
+
+        const x1 = n1.x + ux * (n1.r + 4);
+        const y1 = n1.y + uy * (n1.r + 4);
+        const x2 = n2.x - ux * (n2.r + 9);
+        const y2 = n2.y - uy * (n2.r + 9);
+
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+        const isSel = selectedId === e.id;
+        const dashAttr = e.dashed ? `stroke-dasharray="6 5"` : "";
+        const strokeW = isSel ? e.width + 1.6 : e.width;
+
+        html += `
+          <g onclick="selectItem('${e.id}')" style="cursor:pointer">
+            <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+                  stroke="transparent" stroke-width="16" />
+            <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+                  stroke="${e.color}" stroke-width="${strokeW}" ${dashAttr}
+                  marker-end="${markerFor(e.color)}" />
+        `;
+
+        if (e.broken) {
+          html += `
+            <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="11" fill="var(--card)" stroke="var(--error)" stroke-width="2" />
+            <text x="${mx.toFixed(1)}" y="${(my + 4).toFixed(1)}" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="bold">✕</text>
+          `;
+        }
+
+        const isHorizontal = Math.abs(dy) < 40;
+        const labelY = isHorizontal ? (e.broken ? my - 22 : my - 12) : my;
+        const bgW = Math.max(78, e.label.length * 7.2 + 12);
+        html += `
+            <rect x="${(mx - bgW / 2).toFixed(1)}" y="${(labelY - 11).toFixed(1)}" width="${bgW.toFixed(1)}" height="19" rx="5"
+                  fill="var(--card)" stroke="${isSel ? e.color : 'var(--border)'}" stroke-width="${isSel ? 1.8 : 1}" />
+            <text x="${mx.toFixed(1)}" y="${(labelY + 2.5).toFixed(1)}" text-anchor="middle"
+                  fill="${e.color}" font-size="12" font-family="monospace" font-weight="600">${e.label}</text>
+        `;
+        if (e.sub && isHorizontal) {
+          html += `
+            <text x="${mx.toFixed(1)}" y="${(my + 26).toFixed(1)}" text-anchor="middle"
+                  fill="${e.color}" font-size="12" font-weight="500">${e.sub}</text>
+          `;
+        }
+        html += `</g>`;
+      }
+
+      for (const n of d.nodes) {
+        const isSel = selectedId === n.id;
+        const dashAttr = n.dashed ? `stroke-dasharray="5 4"` : "";
+        const outerRing = isSel
+          ? `<circle cx="${n.x}" cy="${n.y}" r="${n.r + 7}" fill="none" stroke="${n.color}" stroke-width="2" stroke-opacity="0.55" />`
+          : "";
+
+        html += `
+          <g onclick="selectItem('${n.id}')" style="cursor:pointer">
+            ${outerRing}
+            <circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="var(--card)" />
+            <circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${n.color}" fill-opacity="${n.fillAlpha}"
+                    stroke="${n.color}" stroke-width="${isSel ? 3.2 : 2.2}" ${dashAttr} />
+
+            <text x="${n.x}" y="${n.y - 2}" text-anchor="middle" fill="var(--foreground)"
+                  font-size="12" font-family="monospace" font-weight="700">${n.weight}</text>
+            <text x="${n.x}" y="${n.y + 14}" text-anchor="middle" fill="var(--muted-foreground)"
+                  font-size="12" font-family="monospace">${n.tier}</text>
+
+            <text x="${n.x}" y="${n.y - n.r - 22}" text-anchor="middle" fill="var(--foreground)"
+                  font-size="13" font-weight="700">${n.label}</text>
+            <text x="${n.x}" y="${n.y - n.r - 7}" text-anchor="middle" fill="${n.color}"
+                  font-size="12" font-weight="600">${n.sub}</text>
+          </g>
+        `;
+      }
+
+      svg.innerHTML = html;
+    }
+
+    setMode("broken");
+  </script>
+</body>
+</html>

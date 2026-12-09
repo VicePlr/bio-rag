@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bio-Inspired RAG — MuSiQue Open-Corpus Multi-Hop Benchmark (2-Hop / 3-Hop / 4-Hop)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    html, body {
+      background-color: #0b1120 !important;
+      color: #e2e8f0 !important;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .surface-card {
+      background-color: #111827;
+      border: 1px solid #1f2937;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+    }
+    .kpi-card {
+      background: linear-gradient(180deg, #162033 0%, #0f172a 100%);
+      border: 1px solid #26354d;
+    }
+    .row-hi-0ce {
+      background-color: rgba(14, 116, 144, 0.20) !important;
+    }
+    .row-hi-ce {
+      background-color: rgba(79, 70, 229, 0.24) !important;
+    }
+    tr.data-row:hover {
+      background-color: rgba(51, 65, 85, 0.45) !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased p-4 sm:p-6">
+  <div class="max-w-7xl mx-auto space-y-5 min-w-0">
+
+    <!-- Header -->
+    <header class="surface-card rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1.5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+            <span class="px-2.5 py-0.5 rounded-md bg-indigo-950/90 border border-indigo-500/40 text-indigo-300 font-semibold">MuSiQue-Full Open-Corpus Only</span>
+            <span class="px-2.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-300">10,347 Unique Passages</span>
+            <span class="px-2.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-300">1,000 Qs = 800 Answerable + 200 Unanswerable</span>
+            <span class="px-2.5 py-0.5 rounded-md bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 font-semibold">Tesla T4 GPU · 0% Label Leakage</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">
+            Bio-Inspired RAG on <span class="text-cyan-400 font-mono">MuSiQue</span>: <span class="font-mono text-slate-200">v1 → v2 → v3 Mode A → v3.1 → v3.2 (4-Hop Multi-Root DAG)</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-400">
+            <span class="text-slate-200 font-semibold">800 Answerable</span> (<span class="font-mono text-slate-300">2-Hop: 267</span> · <span class="font-mono text-emerald-300">3-Hop: 266</span> [<span class="font-mono">3hop1: 205, 3hop2: 61</span>] · <span class="font-mono text-indigo-300">4-Hop: 267</span> [<span class="font-mono text-white font-semibold">4hop1: 166, 4hop2: 44, 4hop3: 57</span>]) evaluated on <span class="font-mono text-slate-200">All@5 / All@20 / Recall</span> + <span class="text-amber-300 font-semibold">200 Unanswerable</span> (counterfactual missing-hop queries) evaluated strictly on <span class="font-mono text-amber-300">Abstention F1 / AUROC</span>.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 High-Contrast MuSiQue KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="kpi-card rounded-lg p-3.5 space-y-1">
+          <div class="text-xs text-slate-400 font-medium">MuSiQue Overall (v3.2 + CA1)</div>
+          <div class="text-lg sm:text-xl font-bold font-mono tabular-nums text-cyan-300">
+            32.12% <span class="text-slate-500">/</span> 58.88%
+          </div>
+          <div class="text-xs text-emerald-400 font-mono font-semibold">+3.00% / +7.26% vs v3.1 (Rec@20: 82.1%)</div>
+        </div>
+
+        <div class="kpi-card rounded-lg p-3.5 space-y-1">
+          <div class="text-xs text-slate-400 font-medium">MuSiQue 4-Hop (All@5 / All@20)</div>
+          <div class="text-lg sm:text-xl font-bold font-mono tabular-nums text-indigo-300">
+            8.24% <span class="text-slate-500">/</span> 27.72%
+          </div>
+          <div class="text-xs text-emerald-400 font-mono font-semibold">3.15× All@5 &amp; +11.62% All@20 vs v3.1!</div>
+        </div>
+
+        <div class="kpi-card rounded-lg p-3.5 space-y-1">
+          <div class="text-xs text-slate-400 font-medium">MuSiQue 3-Hop (All@5 / All@20)</div>
+          <div class="text-lg sm:text-xl font-bold font-mono tabular-nums text-emerald-300">
+            19.92% <span class="text-slate-500">/</span> 61.65%
+          </div>
+          <div class="text-xs text-emerald-400 font-mono font-semibold">+1.50% / +10.15% vs v3.1 (Rec@20: 85.2%)</div>
+        </div>
+
+        <div class="kpi-card rounded-lg p-3.5 space-y-1">
+          <div class="text-xs text-slate-400 font-medium">2-Hop &amp; Unanswerable AUROC</div>
+          <div class="text-lg sm:text-xl font-bold font-mono tabular-nums text-amber-300">
+            68.16% <span class="text-slate-500">/</span> 87.27%
+          </div>
+          <div class="text-xs text-emerald-400 font-mono font-semibold">Abstention AUROC: 60.50% (+5.39%)</div>
+        </div>
+      </div>
+      <!-- Compact Dataset Split & 4-Hop Topology Strip -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-3 space-y-1.5">
+          <div class="font-semibold text-indigo-300 font-mono">4-Hop Topology Breakdown (267 Answerable Queries)</div>
+          <div class="grid grid-cols-3 gap-2 pt-0.5 font-mono">
+            <div class="rounded bg-slate-950/80 border border-slate-800 px-2.5 py-1.5">
+              <div class="text-white font-bold">4hop1: 166 <span class="text-slate-400 font-normal">(62.2%)</span></div>
+              <div class="text-slate-400">Linear: #1→#2→#3→#4</div>
+              <div class="text-emerald-400">93.4% DAG peeled</div>
+            </div>
+            <div class="rounded bg-slate-950/80 border border-slate-800 px-2.5 py-1.5">
+              <div class="text-cyan-300 font-bold">4hop2: 44 <span class="text-slate-400 font-normal">(16.5%)</span></div>
+              <div class="text-slate-400">Y-Chain: (#1+#2)→#3→#4</div>
+              <div class="text-emerald-400">88.6% DAG peeled</div>
+            </div>
+            <div class="rounded bg-slate-950/80 border border-slate-800 px-2.5 py-1.5">
+              <div class="text-indigo-300 font-bold">4hop3: 57 <span class="text-slate-400 font-normal">(21.3%)</span></div>
+              <div class="text-slate-400">2-Root: (#1→#2)+#3→#4</div>
+              <div class="text-emerald-400">93.0% DAG peeled</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-3 space-y-1.5">
+          <div class="font-semibold text-amber-300 font-mono">Why 800 Answerable + 200 Unanswerable? (MuSiQue-Full Protocol)</div>
+          <p class="text-slate-300 leading-relaxed">
+            <span class="font-semibold text-white">800 Answerable</span> (<span class="font-mono">267 2-hop + 266 3-hop + 267 4-hop</span>) have all gold passages in the 10,347-doc corpus and determine <span class="font-mono text-cyan-300">All@5 / All@20 / Recall / MRR</span>.
+            <span class="font-semibold text-amber-300">200 Unanswerable</span> (<span class="font-mono">98 2-hop, 65 3-hop, 37 4-hop</span> with 1 supporting passage removed from the corpus) test <span class="font-mono text-amber-300">dACC Abstention F1 &amp; AUROC</span> (detecting broken chains instead of hallucinating).
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex overflow-x-auto whitespace-nowrap gap-2 pb-1">
+        <button data-tab="overview" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-indigo-500 bg-indigo-600 text-white shadow">
+          1. MuSiQue Progression (Overall + 2/3/4-Hop)
+        </button>
+        <button data-tab="hops" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800">
+          2. Hop-Depth Deep Dive (4-Hop / 3-Hop / 2-Hop)
+        </button>
+        <button data-tab="matrix" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800">
+          3. Full MuSiQue 18-Metric Matrix
+        </button>
+        <button data-tab="dag" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800">
+          4. 4-Hop DAG Audit &amp; Solved MuSiQue Traces
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 1: MuSiQue Overall + 2-Hop / 3-Hop / 4-Hop Side-by-Side Table -->
+    <section id="panel-overview" class="surface-card rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-1 border-b border-slate-800">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-white">MuSiQue Open-Corpus Progression (10,347 Passages — Overall &amp; Per-Hop All@5 / All@20)</h2>
+          <p class="text-xs text-slate-400">
+            Strict all-supporting-facts recall (<span class="font-mono text-slate-300">All@5 / All@20</span>) across all 12 stages, separated into <span class="font-mono text-cyan-300">0-Cross-Encoder</span> and <span class="font-mono text-indigo-300">+ CA1 Cross-Encoder</span> tiers.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <label class="flex items-center gap-1.5 text-slate-300 cursor-pointer">
+            <input type="radio" name="delta-ref" value="11_v31_mB_ce" checked class="accent-indigo-500" />
+            Δ vs. v3.1 Mode B + CA1
+          </label>
+          <label class="flex items-center gap-1.5 text-slate-300 cursor-pointer">
+            <input type="radio" name="delta-ref" value="8_v2_ce" class="accent-indigo-500" />
+            Δ vs. v2 + CA1
+          </label>
+          <label class="flex items-center gap-1.5 text-slate-300 cursor-pointer">
+            <input type="radio" name="delta-ref" value="6_v31_mB_0ce" class="accent-indigo-500" />
+            Δ vs. v3.1 Mode B (0-CE)
+          </label>
+          <label class="flex items-center gap-1.5 text-slate-300 cursor-pointer">
+            <input type="radio" name="delta-ref" value="1_flat" class="accent-indigo-500" />
+            Δ vs. Flat Baseline
+          </label>
+        </div>
+      </div>
+
+      <div class="w-full overflow-x-auto">
+        <table class="w-full text-xs border-collapse font-mono tabular-nums">
+          <thead>
+            <tr class="border-b border-slate-700 bg-slate-900/90 text-left text-slate-300">
+              <th class="py-2.5 px-2.5 font-sans font-semibold">Architecture Stage</th>
+              <th class="py-2.5 px-2 font-sans font-semibold text-center">Modules</th>
+              <th class="py-2.5 px-2.5 text-right text-cyan-300">Overall MuSiQue<br/><span class="font-normal text-slate-400">All@5 / All@20</span></th>
+              <th class="py-2.5 px-2.5 text-right">2-Hop (267)<br/><span class="font-normal text-slate-400">All@5 / All@20</span></th>
+              <th class="py-2.5 px-2.5 text-right text-emerald-300">3-Hop (205+61)<br/><span class="font-normal text-slate-400">All@5 / All@20</span></th>
+              <th class="py-2.5 px-2.5 text-right text-indigo-300">4-Hop (166+44+57)<br/><span class="font-normal text-slate-400">All@5 / All@20</span></th>
+              <th class="py-2.5 px-2.5 text-right">Overall Recall<br/><span class="font-normal text-slate-400">Rec@5 / Rec@20</span></th>
+              <th class="py-2.5 px-2.5 text-right">AUROC /<br/><span class="font-normal text-slate-400">Cycles · Lat</span></th>
+            </tr>
+          </thead>
+          <tbody id="overview-tbody" class="divide-y divide-slate-800/90"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: Hop-Depth Deep Dive (4-Hop / 3-Hop / 2-Hop) -->
+    <section id="panel-hops" class="hidden surface-card rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-slate-800">
+        <div>
+          <h2 id="hop-dive-title" class="text-sm sm:text-base font-bold text-white">MuSiQue 4-Hop Deep Dive (267 Queries across 10,347 Passages)</h2>
+          <p class="text-xs text-slate-400">Inspect every retrieval, ranking, multi-cycle lift, and latency metric per hop depth on <span class="font-mono text-slate-200">MuSiQue</span>.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <button data-hop="4hop" class="hop-btn px-3 py-1.5 rounded-md font-semibold border border-indigo-500 bg-indigo-600 text-white">4-Hop (267 Qs)</button>
+          <button data-hop="3hop" class="hop-btn px-3 py-1.5 rounded-md font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700">3-Hop (266 Qs)</button>
+          <button data-hop="2hop" class="hop-btn px-3 py-1.5 rounded-md font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700">2-Hop (267 Qs)</button>
+          <button data-hop="overall" class="hop-btn px-3 py-1.5 rounded-md font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700">Overall MuSiQue (1,000 Qs)</button>
+        </div>
+      </div>
+
+      <div class="w-full overflow-x-auto">
+        <table class="w-full text-xs border-collapse font-mono tabular-nums">
+          <thead>
+            <tr class="border-b border-slate-700 bg-slate-900/90 text-left text-slate-300">
+              <th class="py-2.5 px-2.5 font-sans font-semibold">Architecture Stage</th>
+              <th class="py-2.5 px-2 text-right text-cyan-300">All@5</th>
+              <th class="py-2.5 px-2 text-right text-cyan-300">All@20</th>
+              <th class="py-2.5 px-2 text-right">Rec@2</th>
+              <th class="py-2.5 px-2 text-right">Rec@5</th>
+              <th class="py-2.5 px-2 text-right">Rec@20</th>
+              <th class="py-2.5 px-2 text-right">nDCG@5</th>
+              <th class="py-2.5 px-2 text-right">nDCG@20</th>
+              <th class="py-2.5 px-2 text-right">MRR</th>
+              <th class="py-2.5 px-2 text-right">SupF1@5</th>
+              <th class="py-2.5 px-2 text-right text-emerald-300">Lift@5</th>
+              <th class="py-2.5 px-2 text-right text-emerald-300">Lift@20</th>
+              <th class="py-2.5 px-2 text-right">Cycles</th>
+            </tr>
+          </thead>
+          <tbody id="hop-dive-tbody" class="divide-y divide-slate-800/90"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: Full MuSiQue 18-Metric Matrix -->
+    <section id="panel-matrix" class="hidden surface-card rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="pb-2 border-b border-slate-800">
+        <h2 class="text-sm sm:text-base font-bold text-white">Complete MuSiQue Open-Corpus 18-Metric Matrix (All 12 Stages)</h2>
+        <p class="text-xs text-slate-400">Full Open-Corpus <span class="font-mono text-slate-200">MuSiQue</span> metrics (excluding pooled cross-dataset metrics). Best value in each row is highlighted in <span class="text-cyan-300 font-semibold">cyan</span>.</p>
+      </div>
+
+      <div class="w-full overflow-x-auto">
+        <table class="w-full text-xs border-collapse font-mono tabular-nums">
+          <thead>
+            <tr class="border-b border-slate-700 bg-slate-900/90 text-left text-slate-300">
+              <th class="py-2.5 pr-3 pl-2 font-sans font-semibold">MuSiQue Metric</th>
+              <th class="py-2.5 px-1.5 text-right">1_flat</th>
+              <th class="py-2.5 px-1.5 text-right">2_v1</th>
+              <th class="py-2.5 px-1.5 text-right">3_v2_0m</th>
+              <th class="py-2.5 px-1.5 text-right">4_mA_0m</th>
+              <th class="py-2.5 px-1.5 text-right">5_mA+_0m</th>
+              <th class="py-2.5 px-1.5 text-right">6_mB_0ce</th>
+              <th class="py-2.5 px-1.5 text-right text-cyan-300">7_v32_0ce</th>
+              <th class="py-2.5 px-1.5 text-right">8_v2_ce</th>
+              <th class="py-2.5 px-1.5 text-right">9_mA_ce</th>
+              <th class="py-2.5 px-1.5 text-right">10_mA+_ce</th>
+              <th class="py-2.5 px-1.5 text-right">11_mB_ce</th>
+              <th class="py-2.5 px-1.5 text-right text-indigo-300">12_v32_ce</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-tbody" class="divide-y divide-slate-800/90"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: 4-Hop DAG Architecture & Real Solved MuSiQue Traces -->
+    <section id="panel-dag" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="surface-card rounded-xl p-4 space-y-2">
+          <div class="text-xs font-mono text-amber-300 font-semibold">Phase 1 · BA44/45 v3.2 Atomic Multi-Root DAG</div>
+          <div class="text-sm font-bold text-white">91.8% 4-Hop Coverage · 3.97 Mean Cycles</div>
+          <p class="text-xs text-slate-400">
+            Prevents embedded comparatives (<em>"larger than"</em>, <em>"between"</em>) from aborting decomposition, peels innermost genitives &amp; noun-noun compounds before outer relatives (<span class="font-mono text-slate-200">72.3% ≥3-node</span>, <span class="font-mono text-slate-200">47.9% ≥4-node DAGs</span>), and executes parallel Layer-1 roots on <span class="font-mono text-slate-200">4hop2 / 4hop3</span>.
+          </p>
+        </div>
+
+        <div class="surface-card rounded-xl p-4 space-y-2">
+          <div class="text-xs font-mono text-cyan-300 font-semibold">Phase 2 · Beam-2 Top-3 dlPFC + Gram-Schmidt</div>
+          <div class="text-sm font-bold text-white">0-CE MuSiQue All@20: 52.50% → 56.75%</div>
+          <p class="text-xs text-slate-400">
+            Per-DAG-node isolated Top-3 windows with <span class="font-mono text-slate-200">Beam-2</span> span continuation + Gram-Schmidt projection out of <span class="font-mono text-slate-200">span(u_1..u_c)</span> + decaying <span class="font-mono text-slate-200">q_0</span> gravity (<span class="font-mono text-slate-200">0.50→0.32→0.18</span>) + <span class="font-mono text-slate-200">0.30×</span> locked-anchor <span class="font-mono text-slate-200">CA3</span> dampening surges 0-CE <span class="font-mono text-cyan-300">4-Hop All@20: 17.60% → 26.22%</span>!
+          </p>
+        </div>
+
+        <div class="surface-card rounded-xl p-4 space-y-2">
+          <div class="text-xs font-mono text-emerald-300 font-semibold">Phase 3 · Uncapped Crisp CA1 + Protected Subiculum</div>
+          <div class="text-sm font-bold text-white">4-Hop All@5: 2.62% → 8.24% (All@20: 27.72%)</div>
+          <p class="text-xs text-slate-400">
+            Removes <span class="font-mono text-slate-200">[:2]</span> sub-query caps and scores crisp atomic sub-queries + parallel Layer-1 roots so <span class="font-mono text-slate-200">CA1</span> boosts rather than evicts Hop-3/4 passages, surging <span class="font-mono text-emerald-300">3-Hop All@20 (51.50% → 61.65%)</span> and <span class="font-mono text-emerald-300">4-Hop All@5 (3.15×)</span>!
+          </p>
+        </div>
+      </div>
+
+      <div class="surface-card rounded-xl p-4 sm:p-5 space-y-3">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-white">Real Verified MuSiQue 4-Hop &amp; 3-Hop DAG Execution Traces (Tesla T4, Version 23)</h3>
+          <p class="text-xs text-slate-400">Actual linear (<span class="font-mono text-slate-300">4hop1</span>) and parallel 2-root branched (<span class="font-mono text-slate-300">4hop2 / 4hop3</span>) chains solved across 3–5 Theta cycles on the <span class="font-mono text-slate-300">10,347</span>-passage <span class="font-mono text-slate-300">MuSiQue</span> Open-Corpus.</p>
+        </div>
+        <div class="w-full overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-700 bg-slate-900/90 text-left text-slate-300">
+                <th class="py-2.5 px-2.5 font-semibold">MuSiQue Topology / QID &amp; Question</th>
+                <th class="py-2.5 px-3 font-semibold">Layer-by-Layer dlPFC Bound Spans</th>
+                <th class="py-2.5 px-2.5 font-semibold">Instantiated DAG Sub-Queries &amp; Outcome</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              <tr class="data-row">
+                <td class="py-3 px-2.5 align-top"><span class="font-mono text-indigo-300 font-semibold">4hop1__570103_49925_13759_736921</span> <span class="px-1.5 py-0.5 rounded text-xs font-mono bg-indigo-950 border border-indigo-500/40 text-indigo-300">Linear 4-Hop · 4 Cycles</span><br/><span class="text-slate-200">Where is the district that the person who wanted to reform and address Brian Nobles's religion preached a sermon on Marian devotion before his death located?</span></td>
+                <td class="py-3 px-3 font-mono align-top">C1→C2: <span class="text-emerald-400 font-bold">Roman Catholic</span> (0.843)<br/>C2→C3: <span class="text-emerald-400 font-bold">Luther</span> (0.758)<br/>C3→C4: <span class="text-emerald-400 font-bold">Wittenberg</span></td>
+                <td class="py-3 px-2.5 font-mono text-slate-300 align-top">1. What is Brian Nobles's religion?<br/>2. Who is the person who wanted to reform and address Roman Catholic?<br/>3. What is the district that Luther preached a sermon...?<br/>4. Where is Wittenberg located? → <span class="font-sans text-emerald-400 font-semibold">All 4 gold passages retrieved!</span></td>
+              </tr>
+              <tr class="data-row">
+                <td class="py-3 px-2.5 align-top"><span class="font-mono text-indigo-300 font-semibold">4hop3__577443_88460_30152_20999</span> <span class="px-1.5 py-0.5 rounded text-xs font-mono bg-cyan-950 border border-cyan-500/40 text-cyan-300">2-Root DAG · 4 Cycles</span><br/><span class="text-slate-200">How were people from whom new coins were a proclamation of independence by the Somali Muslim Ajuran Empire expelled from the natural boundary between Thailand and Tham Pha's country?</span></td>
+                <td class="py-3 px-3 font-mono align-top">Root A: <span class="text-emerald-400 font-bold">Laos</span> (0.964)<br/>Root B: <span class="text-emerald-400 font-bold">the Portuguese</span><br/>Merge C2→C3: <span class="text-emerald-400 font-bold">Myanmar</span> (0.835)</td>
+                <td class="py-3 px-2.5 font-mono text-slate-300 align-top">L1-A: What is Tham Pha's country?<br/>L1-B: What is people from whom new coins... Ajuran Empire?<br/>L2: What is the natural boundary between Thailand and Laos?<br/>L3: How were the Portuguese expelled from Myanmar?</td>
+              </tr>
+              <tr class="data-row">
+                <td class="py-3 px-2.5 align-top"><span class="font-mono text-indigo-300 font-semibold">4hop2__161602_474028_88460_21057</span> <span class="px-1.5 py-0.5 rounded text-xs font-mono bg-amber-950 border border-amber-500/40 text-amber-300">Rescued 'between' · 4 Cycles</span><br/><span class="text-slate-200">During British rule, what wood was mostly produced in the nation that's the boundary between the host of the 2020 AFC U-23 Championship qualification, and the nation containing A Don?</span></td>
+                <td class="py-3 px-3 font-mono align-top">Root A: <span class="text-emerald-400 font-bold">Laos</span><br/>Root B: <span class="text-emerald-400 font-bold">Thailand</span> (0.798)<br/>Merge C2→C3: <span class="text-emerald-400 font-bold">Myanmar</span> (0.871)</td>
+                <td class="py-3 px-2.5 font-mono text-slate-300 align-top">Previously aborted by v3.1 as <span class="italic text-amber-300">direct_comparison</span> due to "between"! Now executes both Layer-1 roots in parallel and merges at Hop 3 → Hop 4.</td>
+              </tr>
+              <tr class="data-row">
+                <td class="py-3 px-2.5 align-top"><span class="font-mono text-emerald-300 font-semibold">3hop1__389761_567566_84283</span> <span class="px-1.5 py-0.5 rounded text-xs font-mono bg-emerald-950 border border-emerald-500/40 text-emerald-300">All@5 = 1.0 · 3 Cycles</span><br/><span class="text-slate-200">Who owns the record label of the Another Page performer?</span></td>
+                <td class="py-3 px-3 font-mono align-top">C1→C2: <span class="text-emerald-400 font-bold">Christopher Cross</span> (0.962)<br/>C2→C3: <span class="text-emerald-400 font-bold">Warner Bros. Records</span> (0.969)</td>
+                <td class="py-3 px-2.5 font-mono text-slate-300 align-top">1. Who is the performer of Another Page?<br/>2. What is the record label of Christopher Cross?<br/>3. Who owns Warner Bros. Records? → <span class="font-sans text-emerald-400 font-semibold">All 3 gold passages in Top-5!</span></td>
+              </tr>
+              <tr class="data-row">
+                <td class="py-3 px-2.5 align-top"><span class="font-mono text-emerald-300 font-semibold">3hop1__141138_2053_5289</span> <span class="px-1.5 py-0.5 rounded text-xs font-mono bg-emerald-950 border border-emerald-500/40 text-emerald-300">All@5 = 1.0 · 4 Cycles</span><br/><span class="text-slate-200">What UK label was bought by the company which, along with ABC and the network which broadcasted The Chisholms, is the other major broadcaster based in NY?</span></td>
+                <td class="py-3 px-3 font-mono align-top">C1→C2: <span class="text-emerald-400 font-bold">NBC</span> (0.695)<br/>C2→C3: <span class="text-emerald-400 font-bold">CBS</span> (0.974)</td>
+                <td class="py-3 px-2.5 font-mono text-slate-300 align-top">1. What is the network which broadcasted The Chisholms?<br/>2. What is the company which, along with ABC and NBC, is the other major broadcaster based in NY?<br/>3. What UK label was bought by CBS? → <span class="font-sans text-emerald-400 font-semibold">Oriole Records in Top-5!</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const STAGES = {"1_flat": {"label": "1. Flat Hybrid Baseline (Dense + BM25)", "group": "0ce", "pills": ["Single-Pass"], "highlight": false, "overall": {"All@5 (%)": 14.62, "All@20 (%)": 33.5, "Recall@2 (%)": 40.39, "Recall@5 (%)": 52.52, "Recall@20 (%)": 68.21, "MRR (%)": 84.62, "nDCG@5 (%)": 56.29, "nDCG@20 (%)": 62.66, "Support F1@5 (%)": 37.24, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 92.88, "OIDR (%)": 0.0, "Delta_IM": 0.0, "Cycle All@5 Lift (%)": 0.0, "Cycle All@20 Lift (%)": 0.0, "Abstention F1 (%)": 24.52, "Abstention AUROC (%)": 49.98, "Mean Theta Cycles": 1.0, "Latency (ms/q)": 0.75}, "2hop": {"All@5 (%)": 35.58, "All@20 (%)": 61.42, "Recall@2 (%)": 53.37, "Recall@5 (%)": 64.98, "Recall@20 (%)": 80.34, "MRR (%)": 85.45, "nDCG@5 (%)": 65.65, "nDCG@20 (%)": 71.13, "Support F1@5 (%)": 37.13, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 79.78, "OIDR (%)": 0.0, "Delta_IM": 0.0, "Cycle All@5 Lift (%)": 0.0, "Cycle All@20 Lift (%)": 0.0, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 1.0, "Latency (ms/q)": 0.73}, "3hop": {"All@5 (%)": 8.27, "All@20 (%)": 34.21, "Recall@2 (%)": 41.1, "Recall@5 (%)": 55.51, "Recall@20 (%)": 72.81, "MRR (%)": 87.43, "nDCG@5 (%)": 59.31, "nDCG@20 (%)": 66.37, "Support F1@5 (%)": 41.64, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 98.87, "OIDR (%)": 0.0, "Delta_IM": 0.0, "Cycle All@5 Lift (%)": 0.0, "Cycle All@20 Lift (%)": 0.0, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 1.0, "Latency (ms/q)": 0.75}, "4hop": {"All@5 (%)": 0.0, "All@20 (%)": 4.87, "Recall@2 (%)": 26.69, "Recall@5 (%)": 37.08, "Recall@20 (%)": 51.5, "MRR (%)": 81.01, "nDCG@5 (%)": 43.92, "nDCG@20 (%)": 50.49, "Support F1@5 (%)": 32.96, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 100.0, "OIDR (%)": 0.0, "Delta_IM": 0.0, "Cycle All@5 Lift (%)": 0.0, "Cycle All@20 Lift (%)": 0.0, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 1.0, "Latency (ms/q)": 0.75}}, "2_v1": {"label": "2. Bio-RAG v1 (vHPC → mPFC → CA3 + Theta)", "group": "0ce", "pills": ["v1 Base", "CA3 PPR"], "highlight": false, "overall": {"All@5 (%)": 19.75, "All@20 (%)": 44.5, "Recall@2 (%)": 32.24, "Recall@5 (%)": 52.2, "Recall@20 (%)": 74.05, "MRR (%)": 67.46, "nDCG@5 (%)": 49.75, "nDCG@20 (%)": 58.82, "Support F1@5 (%)": 36.51, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 92.38, "OIDR (%)": 21.38, "Delta_IM": -0.1401, "Cycle All@5 Lift (%)": 2.5, "Cycle All@20 Lift (%)": 4.38, "Abstention F1 (%)": 13.75, "Abstention AUROC (%)": 46.7, "Mean Theta Cycles": 2.52, "Latency (ms/q)": 3.66}, "2hop": {"All@5 (%)": 49.81, "All@20 (%)": 77.15, "Recall@2 (%)": 50.37, "Recall@5 (%)": 70.79, "Recall@20 (%)": 88.39, "MRR (%)": 74.61, "nDCG@5 (%)": 64.79, "nDCG@20 (%)": 71.27, "Support F1@5 (%)": 40.45, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 77.9, "OIDR (%)": 10.86, "Delta_IM": -0.0851, "Cycle All@5 Lift (%)": 4.49, "Cycle All@20 Lift (%)": 1.5, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.23, "Latency (ms/q)": 3.66}, "3hop": {"All@5 (%)": 7.52, "All@20 (%)": 45.49, "Recall@2 (%)": 28.45, "Recall@5 (%)": 51.63, "Recall@20 (%)": 77.32, "MRR (%)": 68.41, "nDCG@5 (%)": 49.1, "nDCG@20 (%)": 59.66, "Support F1@5 (%)": 38.72, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 99.25, "OIDR (%)": 25.56, "Delta_IM": -0.1559, "Cycle All@5 Lift (%)": 1.88, "Cycle All@20 Lift (%)": 7.52, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.62, "Latency (ms/q)": 3.62}, "4hop": {"All@5 (%)": 1.87, "All@20 (%)": 10.86, "Recall@2 (%)": 17.88, "Recall@5 (%)": 34.18, "Recall@20 (%)": 56.46, "MRR (%)": 59.35, "nDCG@5 (%)": 35.36, "nDCG@20 (%)": 45.53, "Support F1@5 (%)": 30.38, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 100.0, "OIDR (%)": 27.72, "Delta_IM": -0.1793, "Cycle All@5 Lift (%)": 1.12, "Cycle All@20 Lift (%)": 4.12, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.74, "Latency (ms/q)": 3.66}}, "3_v2_0ce": {"label": "3. Bio-RAG v2 (ACh + DG 96k + Subiculum + dACC)", "group": "0ce", "pills": ["+ACh", "+DG Sent", "+Subic"], "highlight": false, "overall": {"All@5 (%)": 20.5, "All@20 (%)": 46.25, "Recall@2 (%)": 34.41, "Recall@5 (%)": 51.38, "Recall@20 (%)": 74.76, "MRR (%)": 73.13, "nDCG@5 (%)": 51.38, "nDCG@20 (%)": 61.02, "Support F1@5 (%)": 35.86, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 92.0, "OIDR (%)": 27.38, "Delta_IM": -0.1324, "Cycle All@5 Lift (%)": 2.75, "Cycle All@20 Lift (%)": 5.5, "Abstention F1 (%)": 32.14, "Abstention AUROC (%)": 50.48, "Mean Theta Cycles": 2.49, "Latency (ms/q)": 3.84}, "2hop": {"All@5 (%)": 50.19, "All@20 (%)": 80.9, "Recall@2 (%)": 52.43, "Recall@5 (%)": 69.66, "Recall@20 (%)": 90.26, "MRR (%)": 78.31, "nDCG@5 (%)": 65.99, "nDCG@20 (%)": 73.44, "Support F1@5 (%)": 39.81, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 77.53, "OIDR (%)": 15.36, "Delta_IM": -0.0785, "Cycle All@5 Lift (%)": 5.24, "Cycle All@20 Lift (%)": 5.99, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.23, "Latency (ms/q)": 3.74}, "3hop": {"All@5 (%)": 10.15, "All@20 (%)": 45.86, "Recall@2 (%)": 30.83, "Recall@5 (%)": 52.63, "Recall@20 (%)": 77.94, "MRR (%)": 75.16, "nDCG@5 (%)": 52.09, "nDCG@20 (%)": 62.42, "Support F1@5 (%)": 39.47, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 98.87, "OIDR (%)": 27.44, "Delta_IM": -0.1455, "Cycle All@5 Lift (%)": 2.63, "Cycle All@20 Lift (%)": 6.39, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.61, "Latency (ms/q)": 3.79}, "4hop": {"All@5 (%)": 1.12, "All@20 (%)": 11.99, "Recall@2 (%)": 19.94, "Recall@5 (%)": 31.84, "Recall@20 (%)": 56.09, "MRR (%)": 65.95, "nDCG@5 (%)": 36.08, "nDCG@20 (%)": 47.19, "Support F1@5 (%)": 28.3, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 99.63, "OIDR (%)": 39.33, "Delta_IM": -0.1734, "Cycle All@5 Lift (%)": 0.37, "Cycle All@20 Lift (%)": 4.12, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.69, "Latency (ms/q)": 3.84}}, "4_v3_mA_0ce": {"label": "4. Bio-RAG v3 Mode A (Unverified 0-LLM Regex)", "group": "0ce", "pills": ["+BA44 Peel", "Raw Slot"], "highlight": false, "overall": {"All@5 (%)": 20.75, "All@20 (%)": 45.38, "Recall@2 (%)": 37.09, "Recall@5 (%)": 52.54, "Recall@20 (%)": 75.08, "MRR (%)": 79.32, "nDCG@5 (%)": 54.13, "nDCG@20 (%)": 63.49, "Support F1@5 (%)": 36.66, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 95.25, "OIDR (%)": 20.75, "Delta_IM": -0.2081, "Cycle All@5 Lift (%)": 5.25, "Cycle All@20 Lift (%)": 9.12, "Abstention F1 (%)": 33.51, "Abstention AUROC (%)": 52.0, "Mean Theta Cycles": 2.42, "Latency (ms/q)": 5.93}, "2hop": {"All@5 (%)": 51.69, "All@20 (%)": 80.52, "Recall@2 (%)": 53.93, "Recall@5 (%)": 72.28, "Recall@20 (%)": 90.07, "MRR (%)": 80.68, "nDCG@5 (%)": 68.28, "nDCG@20 (%)": 74.71, "Support F1@5 (%)": 41.31, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 86.52, "OIDR (%)": 11.61, "Delta_IM": -0.1518, "Cycle All@5 Lift (%)": 8.99, "Cycle All@20 Lift (%)": 7.49, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.17, "Latency (ms/q)": 5.93}, "3hop": {"All@5 (%)": 9.4, "All@20 (%)": 43.23, "Recall@2 (%)": 33.46, "Recall@5 (%)": 51.63, "Recall@20 (%)": 77.32, "MRR (%)": 81.81, "nDCG@5 (%)": 53.84, "nDCG@20 (%)": 64.48, "Support F1@5 (%)": 38.72, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 99.62, "OIDR (%)": 22.18, "Delta_IM": -0.2418, "Cycle All@5 Lift (%)": 5.64, "Cycle All@20 Lift (%)": 14.66, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.53, "Latency (ms/q)": 5.93}, "4hop": {"All@5 (%)": 1.12, "All@20 (%)": 12.36, "Recall@2 (%)": 23.88, "Recall@5 (%)": 33.71, "Recall@20 (%)": 57.87, "MRR (%)": 75.49, "nDCG@5 (%)": 40.27, "nDCG@20 (%)": 51.29, "Support F1@5 (%)": 29.96, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 99.63, "OIDR (%)": 28.46, "Delta_IM": -0.2308, "Cycle All@5 Lift (%)": 1.12, "Cycle All@20 Lift (%)": 5.24, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.59, "Latency (ms/q)": 5.93}}, "5_v31_mAp_0ce": {"label": "5. Bio-RAG v3.1 Mode A+ (Guarded Slot, 0-CE)", "group": "0ce", "pills": ["+v3.1 Peel", "+Guarded"], "highlight": false, "overall": {"All@5 (%)": 22.5, "All@20 (%)": 49.0, "Recall@2 (%)": 37.69, "Recall@5 (%)": 53.9, "Recall@20 (%)": 76.56, "MRR (%)": 78.61, "nDCG@5 (%)": 54.95, "nDCG@20 (%)": 64.29, "Support F1@5 (%)": 37.74, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 92.75, "OIDR (%)": 23.88, "Delta_IM": -0.145, "Cycle All@5 Lift (%)": 5.25, "Cycle All@20 Lift (%)": 9.25, "Abstention F1 (%)": 33.69, "Abstention AUROC (%)": 52.49, "Mean Theta Cycles": 2.4, "Latency (ms/q)": 5.86}, "2hop": {"All@5 (%)": 53.56, "All@20 (%)": 83.52, "Recall@2 (%)": 54.31, "Recall@5 (%)": 72.1, "Recall@20 (%)": 91.57, "MRR (%)": 79.9, "nDCG@5 (%)": 68.04, "nDCG@20 (%)": 75.03, "Support F1@5 (%)": 41.2, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 80.15, "OIDR (%)": 13.11, "Delta_IM": -0.0942, "Cycle All@5 Lift (%)": 7.87, "Cycle All@20 Lift (%)": 8.61, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.16, "Latency (ms/q)": 5.68}, "3hop": {"All@5 (%)": 11.65, "All@20 (%)": 48.12, "Recall@2 (%)": 35.34, "Recall@5 (%)": 54.76, "Recall@20 (%)": 79.7, "MRR (%)": 81.62, "nDCG@5 (%)": 56.1, "nDCG@20 (%)": 66.35, "Support F1@5 (%)": 41.07, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 98.87, "OIDR (%)": 25.19, "Delta_IM": -0.1647, "Cycle All@5 Lift (%)": 5.64, "Cycle All@20 Lift (%)": 12.41, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.51, "Latency (ms/q)": 5.77}, "4hop": {"All@5 (%)": 2.25, "All@20 (%)": 15.36, "Recall@2 (%)": 23.41, "Recall@5 (%)": 34.83, "Recall@20 (%)": 58.43, "MRR (%)": 74.31, "nDCG@5 (%)": 40.72, "nDCG@20 (%)": 51.51, "Support F1@5 (%)": 30.96, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 99.25, "OIDR (%)": 33.33, "Delta_IM": -0.1764, "Cycle All@5 Lift (%)": 2.25, "Cycle All@20 Lift (%)": 6.74, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.58, "Latency (ms/q)": 5.86}}, "6_v31_mB_0ce": {"label": "6. Bio-RAG v3.1 Mode B (dlPFC SQuAD-2.0, 0-CE)", "group": "0ce", "pills": ["+v3.1 Peel", "+dlPFC Span"], "highlight": false, "overall": {"All@5 (%)": 24.5, "All@20 (%)": 52.5, "Recall@2 (%)": 38.24, "Recall@5 (%)": 55.15, "Recall@20 (%)": 78.51, "MRR (%)": 78.77, "nDCG@5 (%)": 55.82, "nDCG@20 (%)": 65.55, "Support F1@5 (%)": 38.5, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 90.88, "OIDR (%)": 22.75, "Delta_IM": -0.1197, "Cycle All@5 Lift (%)": 7.25, "Cycle All@20 Lift (%)": 12.75, "Abstention F1 (%)": 33.44, "Abstention AUROC (%)": 52.74, "Mean Theta Cycles": 2.4, "Latency (ms/q)": 17.31}, "2hop": {"All@5 (%)": 58.8, "All@20 (%)": 88.76, "Recall@2 (%)": 55.99, "Recall@5 (%)": 74.91, "Recall@20 (%)": 94.19, "MRR (%)": 80.06, "nDCG@5 (%)": 70.04, "nDCG@20 (%)": 77.06, "Support F1@5 (%)": 42.8, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 73.41, "OIDR (%)": 11.61, "Delta_IM": -0.054, "Cycle All@5 Lift (%)": 13.11, "Cycle All@20 Lift (%)": 13.86, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.16, "Latency (ms/q)": 17.12}, "3hop": {"All@5 (%)": 12.78, "All@20 (%)": 51.13, "Recall@2 (%)": 35.21, "Recall@5 (%)": 55.89, "Recall@20 (%)": 81.33, "MRR (%)": 81.95, "nDCG@5 (%)": 56.86, "nDCG@20 (%)": 67.33, "Support F1@5 (%)": 41.92, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 99.25, "OIDR (%)": 23.68, "Delta_IM": -0.1441, "Cycle All@5 Lift (%)": 6.77, "Cycle All@20 Lift (%)": 15.41, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.51, "Latency (ms/q)": 17.22}, "4hop": {"All@5 (%)": 1.87, "All@20 (%)": 17.6, "Recall@2 (%)": 23.5, "Recall@5 (%)": 34.64, "Recall@20 (%)": 60.02, "MRR (%)": 74.31, "nDCG@5 (%)": 40.55, "nDCG@20 (%)": 52.28, "Support F1@5 (%)": 30.79, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 100.0, "OIDR (%)": 32.96, "Delta_IM": -0.161, "Cycle All@5 Lift (%)": 1.87, "Cycle All@20 Lift (%)": 8.99, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.58, "Latency (ms/q)": 17.31}}, "7_v32_dag_0ce": {"label": "7. Bio-RAG v3.2 (4-Hop Multi-Root DAG + Beam-2, 0-CE)", "group": "0ce", "pills": ["+4Hop DAG", "+Beam-2", "+GramSchmidt"], "highlight": true, "overall": {"All@5 (%)": 23.25, "All@20 (%)": 56.75, "Recall@2 (%)": 39.16, "Recall@5 (%)": 55.25, "Recall@20 (%)": 81.27, "MRR (%)": 78.59, "nDCG@5 (%)": 56.13, "nDCG@20 (%)": 66.94, "Support F1@5 (%)": 38.82, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 93.25, "OIDR (%)": 26.88, "Delta_IM": -0.1684, "Cycle All@5 Lift (%)": 6.38, "Cycle All@20 Lift (%)": 18.62, "Abstention F1 (%)": 33.64, "Abstention AUROC (%)": 53.07, "Mean Theta Cycles": 3.28, "Latency (ms/q)": 28.55}, "2hop": {"All@5 (%)": 56.18, "All@20 (%)": 88.39, "Recall@2 (%)": 55.43, "Recall@5 (%)": 73.03, "Recall@20 (%)": 94.01, "MRR (%)": 78.73, "nDCG@5 (%)": 68.39, "nDCG@20 (%)": 76.01, "Support F1@5 (%)": 41.73, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 80.52, "OIDR (%)": 15.73, "Delta_IM": -0.0924, "Cycle All@5 Lift (%)": 10.86, "Cycle All@20 Lift (%)": 14.23, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.52, "Latency (ms/q)": 28.55}, "3hop": {"All@5 (%)": 12.41, "All@20 (%)": 55.64, "Recall@2 (%)": 36.47, "Recall@5 (%)": 55.26, "Recall@20 (%)": 82.58, "MRR (%)": 81.95, "nDCG@5 (%)": 56.79, "nDCG@20 (%)": 68.18, "Support F1@5 (%)": 41.45, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 99.25, "OIDR (%)": 28.95, "Delta_IM": -0.2028, "Cycle All@5 Lift (%)": 7.14, "Cycle All@20 Lift (%)": 21.43, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 3.53, "Latency (ms/q)": 28.55}, "4hop": {"All@5 (%)": 1.12, "All@20 (%)": 26.22, "Recall@2 (%)": 25.56, "Recall@5 (%)": 37.45, "Recall@20 (%)": 67.23, "MRR (%)": 75.1, "nDCG@5 (%)": 43.21, "nDCG@20 (%)": 56.65, "Support F1@5 (%)": 33.29, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 100.0, "OIDR (%)": 35.96, "Delta_IM": -0.21, "Cycle All@5 Lift (%)": 1.12, "Cycle All@20 Lift (%)": 20.22, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 3.97, "Latency (ms/q)": 29.63}}, "8_v2_ce": {"label": "8. Bio-RAG v2 + CA1 Cross-Encoder", "group": "ce", "pills": ["v2 Full", "+CA1 CE"], "highlight": false, "overall": {"All@5 (%)": 27.12, "All@20 (%)": 45.88, "Recall@2 (%)": 42.84, "Recall@5 (%)": 59.57, "Recall@20 (%)": 75.09, "MRR (%)": 81.28, "nDCG@5 (%)": 60.16, "nDCG@20 (%)": 66.51, "Support F1@5 (%)": 42.0, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 92.0, "OIDR (%)": 15.25, "Delta_IM": -0.1324, "Cycle All@5 Lift (%)": 9.38, "Cycle All@20 Lift (%)": 5.12, "Abstention F1 (%)": 34.18, "Abstention AUROC (%)": 54.33, "Mean Theta Cycles": 2.49, "Latency (ms/q)": 145.51}, "2hop": {"All@5 (%)": 59.93, "All@20 (%)": 80.15, "Recall@2 (%)": 61.99, "Recall@5 (%)": 76.97, "Recall@20 (%)": 89.89, "MRR (%)": 81.18, "nDCG@5 (%)": 72.49, "nDCG@20 (%)": 77.15, "Support F1@5 (%)": 43.98, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 77.53, "OIDR (%)": 7.87, "Delta_IM": -0.0785, "Cycle All@5 Lift (%)": 14.98, "Cycle All@20 Lift (%)": 5.24, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.23, "Latency (ms/q)": 145.41}, "3hop": {"All@5 (%)": 18.8, "All@20 (%)": 44.36, "Recall@2 (%)": 39.85, "Recall@5 (%)": 60.65, "Recall@20 (%)": 77.82, "MRR (%)": 82.61, "nDCG@5 (%)": 61.25, "nDCG@20 (%)": 68.31, "Support F1@5 (%)": 45.49, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 98.87, "OIDR (%)": 17.67, "Delta_IM": -0.1455, "Cycle All@5 Lift (%)": 11.28, "Cycle All@20 Lift (%)": 4.89, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.61, "Latency (ms/q)": 145.46}, "4hop": {"All@5 (%)": 2.62, "All@20 (%)": 13.11, "Recall@2 (%)": 26.69, "Recall@5 (%)": 41.1, "Recall@20 (%)": 57.58, "MRR (%)": 80.06, "nDCG@5 (%)": 46.76, "nDCG@20 (%)": 54.07, "Support F1@5 (%)": 36.54, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 99.63, "OIDR (%)": 20.22, "Delta_IM": -0.1734, "Cycle All@5 Lift (%)": 1.87, "Cycle All@20 Lift (%)": 5.24, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.69, "Latency (ms/q)": 145.51}}, "9_v3_mA_ce": {"label": "9. Bio-RAG v3 Mode A + CA1 Cross-Encoder", "group": "ce", "pills": ["Raw Slot", "+CA1 CE"], "highlight": false, "overall": {"All@5 (%)": 23.75, "All@20 (%)": 44.88, "Recall@2 (%)": 42.53, "Recall@5 (%)": 58.25, "Recall@20 (%)": 74.93, "MRR (%)": 85.77, "nDCG@5 (%)": 60.62, "nDCG@20 (%)": 67.5, "Support F1@5 (%)": 40.98, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 95.25, "OIDR (%)": 13.75, "Delta_IM": -0.2081, "Cycle All@5 Lift (%)": 8.25, "Cycle All@20 Lift (%)": 8.62, "Abstention F1 (%)": 33.51, "Abstention AUROC (%)": 53.12, "Mean Theta Cycles": 2.42, "Latency (ms/q)": 264.82}, "2hop": {"All@5 (%)": 58.43, "All@20 (%)": 80.52, "Recall@2 (%)": 60.11, "Recall@5 (%)": 76.97, "Recall@20 (%)": 90.07, "MRR (%)": 85.52, "nDCG@5 (%)": 73.95, "nDCG@20 (%)": 78.75, "Support F1@5 (%)": 43.98, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 86.52, "OIDR (%)": 7.12, "Delta_IM": -0.1518, "Cycle All@5 Lift (%)": 15.73, "Cycle All@20 Lift (%)": 7.49, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.17, "Latency (ms/q)": 264.82}, "3hop": {"All@5 (%)": 11.65, "All@20 (%)": 40.98, "Recall@2 (%)": 39.1, "Recall@5 (%)": 57.14, "Recall@20 (%)": 76.19, "MRR (%)": 86.41, "nDCG@5 (%)": 59.85, "nDCG@20 (%)": 67.69, "Support F1@5 (%)": 42.86, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 99.62, "OIDR (%)": 16.17, "Delta_IM": -0.2418, "Cycle All@5 Lift (%)": 7.89, "Cycle All@20 Lift (%)": 12.41, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.53, "Latency (ms/q)": 264.82}, "4hop": {"All@5 (%)": 1.12, "All@20 (%)": 13.11, "Recall@2 (%)": 28.37, "Recall@5 (%)": 40.64, "Recall@20 (%)": 58.52, "MRR (%)": 85.37, "nDCG@5 (%)": 48.07, "nDCG@20 (%)": 56.05, "Support F1@5 (%)": 36.12, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 99.63, "OIDR (%)": 17.98, "Delta_IM": -0.2308, "Cycle All@5 Lift (%)": 1.12, "Cycle All@20 Lift (%)": 5.99, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.59, "Latency (ms/q)": 264.82}}, "10_v31_mAp_ce": {"label": "10. Bio-RAG v3.1 Mode A+ (CA1-Verified) + CA1 CE", "group": "ce", "pills": ["+CA1 Verify", "+CA1 CE"], "highlight": false, "overall": {"All@5 (%)": 26.88, "All@20 (%)": 48.12, "Recall@2 (%)": 44.5, "Recall@5 (%)": 60.35, "Recall@20 (%)": 76.61, "MRR (%)": 83.57, "nDCG@5 (%)": 61.64, "nDCG@20 (%)": 68.27, "Support F1@5 (%)": 42.64, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 92.75, "OIDR (%)": 14.25, "Delta_IM": -0.145, "Cycle All@5 Lift (%)": 9.62, "Cycle All@20 Lift (%)": 8.38, "Abstention F1 (%)": 34.1, "Abstention AUROC (%)": 55.41, "Mean Theta Cycles": 2.4, "Latency (ms/q)": 170.78}, "2hop": {"All@5 (%)": 59.18, "All@20 (%)": 82.4, "Recall@2 (%)": 61.99, "Recall@5 (%)": 76.97, "Recall@20 (%)": 91.01, "MRR (%)": 82.53, "nDCG@5 (%)": 73.05, "nDCG@20 (%)": 78.21, "Support F1@5 (%)": 43.98, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 80.15, "OIDR (%)": 9.36, "Delta_IM": -0.0942, "Cycle All@5 Lift (%)": 13.48, "Cycle All@20 Lift (%)": 7.49, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.16, "Latency (ms/q)": 170.61}, "3hop": {"All@5 (%)": 18.05, "All@20 (%)": 47.74, "Recall@2 (%)": 42.48, "Recall@5 (%)": 61.78, "Recall@20 (%)": 79.57, "MRR (%)": 85.01, "nDCG@5 (%)": 63.06, "nDCG@20 (%)": 70.29, "Support F1@5 (%)": 46.33, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 98.87, "OIDR (%)": 16.17, "Delta_IM": -0.1647, "Cycle All@5 Lift (%)": 12.03, "Cycle All@20 Lift (%)": 12.03, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.51, "Latency (ms/q)": 170.7}, "4hop": {"All@5 (%)": 3.37, "All@20 (%)": 14.23, "Recall@2 (%)": 29.03, "Recall@5 (%)": 42.32, "Recall@20 (%)": 59.27, "MRR (%)": 83.18, "nDCG@5 (%)": 48.8, "nDCG@20 (%)": 56.33, "Support F1@5 (%)": 37.62, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 99.25, "OIDR (%)": 17.23, "Delta_IM": -0.1764, "Cycle All@5 Lift (%)": 3.37, "Cycle All@20 Lift (%)": 5.62, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.58, "Latency (ms/q)": 170.78}}, "11_v31_mB_ce": {"label": "11. Bio-RAG v3.1 Mode B (dlPFC Span) + CA1 CE", "group": "ce", "pills": ["+dlPFC Span", "+CA1 CE"], "highlight": false, "overall": {"All@5 (%)": 29.12, "All@20 (%)": 51.62, "Recall@2 (%)": 46.04, "Recall@5 (%)": 61.84, "Recall@20 (%)": 78.56, "MRR (%)": 84.7, "nDCG@5 (%)": 63.21, "nDCG@20 (%)": 70.07, "Support F1@5 (%)": 43.56, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 90.88, "OIDR (%)": 13.88, "Delta_IM": -0.1197, "Cycle All@5 Lift (%)": 11.88, "Cycle All@20 Lift (%)": 11.88, "Abstention F1 (%)": 34.02, "Abstention AUROC (%)": 55.11, "Mean Theta Cycles": 2.4, "Latency (ms/q)": 192.74}, "2hop": {"All@5 (%)": 66.29, "All@20 (%)": 87.27, "Recall@2 (%)": 65.54, "Recall@5 (%)": 80.71, "Recall@20 (%)": 93.45, "MRR (%)": 83.89, "nDCG@5 (%)": 76.46, "nDCG@20 (%)": 81.16, "Support F1@5 (%)": 46.12, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 73.41, "OIDR (%)": 7.49, "Delta_IM": -0.054, "Cycle All@5 Lift (%)": 20.6, "Cycle All@20 Lift (%)": 12.36, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.16, "Latency (ms/q)": 192.55}, "3hop": {"All@5 (%)": 18.42, "All@20 (%)": 51.5, "Recall@2 (%)": 43.36, "Recall@5 (%)": 62.03, "Recall@20 (%)": 81.58, "MRR (%)": 86.42, "nDCG@5 (%)": 63.92, "nDCG@20 (%)": 71.81, "Support F1@5 (%)": 46.52, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 99.25, "OIDR (%)": 16.54, "Delta_IM": -0.1441, "Cycle All@5 Lift (%)": 12.41, "Cycle All@20 Lift (%)": 15.79, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.51, "Latency (ms/q)": 192.65}, "4hop": {"All@5 (%)": 2.62, "All@20 (%)": 16.1, "Recall@2 (%)": 29.21, "Recall@5 (%)": 42.79, "Recall@20 (%)": 60.67, "MRR (%)": 83.8, "nDCG@5 (%)": 49.25, "nDCG@20 (%)": 57.23, "Support F1@5 (%)": 38.04, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 100.0, "OIDR (%)": 17.6, "Delta_IM": -0.161, "Cycle All@5 Lift (%)": 2.62, "Cycle All@20 Lift (%)": 7.49, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.58, "Latency (ms/q)": 192.74}}, "12_v32_dag_ce": {"label": "12. Full Bio-RAG v3.2 (4-Hop DAG + Uncapped Crisp CA1)", "group": "ce", "pills": ["+4Hop DAG", "+Beam-2", "+Uncapped CA1"], "highlight": true, "overall": {"All@5 (%)": 32.12, "All@20 (%)": 58.88, "Recall@2 (%)": 45.85, "Recall@5 (%)": 63.95, "Recall@20 (%)": 82.08, "MRR (%)": 82.53, "nDCG@5 (%)": 64.06, "nDCG@20 (%)": 71.66, "Support F1@5 (%)": 45.31, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 93.25, "OIDR (%)": 15.38, "Delta_IM": -0.1684, "Cycle All@5 Lift (%)": 15.25, "Cycle All@20 Lift (%)": 20.75, "Abstention F1 (%)": 32.91, "Abstention AUROC (%)": 60.5, "Mean Theta Cycles": 3.28, "Latency (ms/q)": 396.29}, "2hop": {"All@5 (%)": 68.16, "All@20 (%)": 87.27, "Recall@2 (%)": 65.54, "Recall@5 (%)": 81.27, "Recall@20 (%)": 93.45, "MRR (%)": 83.81, "nDCG@5 (%)": 76.81, "nDCG@20 (%)": 81.42, "Support F1@5 (%)": 46.44, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 80.52, "OIDR (%)": 8.24, "Delta_IM": -0.0924, "Cycle All@5 Lift (%)": 22.85, "Cycle All@20 Lift (%)": 13.11, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 2.52, "Latency (ms/q)": 396.29}, "3hop": {"All@5 (%)": 19.92, "All@20 (%)": 61.65, "Recall@2 (%)": 42.98, "Recall@5 (%)": 63.28, "Recall@20 (%)": 85.21, "MRR (%)": 83.43, "nDCG@5 (%)": 63.85, "nDCG@20 (%)": 72.85, "Support F1@5 (%)": 47.46, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 99.25, "OIDR (%)": 18.05, "Delta_IM": -0.2028, "Cycle All@5 Lift (%)": 14.66, "Cycle All@20 Lift (%)": 27.44, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 3.53, "Latency (ms/q)": 396.29}, "4hop": {"All@5 (%)": 8.24, "All@20 (%)": 27.72, "Recall@2 (%)": 29.03, "Recall@5 (%)": 47.28, "Recall@20 (%)": 67.6, "MRR (%)": 80.35, "nDCG@5 (%)": 51.53, "nDCG@20 (%)": 60.72, "Support F1@5 (%)": 42.03, "CIR@5 (%)": 0.0, "CIR@20 (%)": 0.0, "DTR (%)": 100.0, "OIDR (%)": 19.85, "Delta_IM": -0.21, "Cycle All@5 Lift (%)": 8.24, "Cycle All@20 Lift (%)": 21.72, "Abstention F1 (%)": 0.0, "Abstention AUROC (%)": 0.0, "Mean Theta Cycles": 3.97, "Latency (ms/q)": 397.37}}};
+    const STAGE_KEYS = Object.keys(STAGES);
+
+    // 18 Open-Corpus MuSiQue Metrics (Zero Pooled CIR metrics)
+    const METRIC_META = [
+      ["All@5 (%)", true],
+      ["All@20 (%)", true],
+      ["Recall@2 (%)", true],
+      ["Recall@5 (%)", true],
+      ["Recall@20 (%)", true],
+      ["nDCG@5 (%)", true],
+      ["nDCG@20 (%)", true],
+      ["MRR (%)", true],
+      ["Support F1@5 (%)", true],
+      ["Cycle All@5 Lift (%)", true],
+      ["Cycle All@20 Lift (%)", true],
+      ["DTR (%)", false],
+      ["OIDR (%)", false],
+      ["Delta_IM", true],
+      ["Abstention F1 (%)", true],
+      ["Abstention AUROC (%)", true],
+      ["Mean Theta Cycles", null],
+      ["Latency (ms/q)", false]
+    ];
+
+    let currentTab = "overview";
+    let currentHop = "4hop";
+
+    function fmtDelta(val, base) {
+      const d = val - base;
+      if (Math.abs(d) < 0.005) return `<span class="text-slate-500">0.00</span>`;
+      const cls = d > 0 ? "text-emerald-400 font-semibold" : "text-rose-400";
+      return `<span class="${cls}">${d > 0 ? "+" : ""}${d.toFixed(2)}</span>`;
+    }
+
+    function renderOverview() {
+      const refKey = document.querySelector('input[name="delta-ref"]:checked').value;
+      const refStage = STAGES[refKey];
+
+      const splits = ["overall", "2hop", "3hop", "4hop"];
+      const best = {};
+      for (const sp of splits) {
+        best[sp + "_5"] = Math.max(...STAGE_KEYS.map(k => STAGES[k][sp]["All@5 (%)"]));
+        best[sp + "_20"] = Math.max(...STAGE_KEYS.map(k => STAGES[k][sp]["All@20 (%)"]));
+      }
+
+      let html = "";
+      let addedGroupHeaders = { "0ce": false, "ce": false };
+
+      for (const sk of STAGE_KEYS) {
+        const st = STAGES[sk];
+        if (!addedGroupHeaders[st.group]) {
+          addedGroupHeaders[st.group] = true;
+          const gTitle = st.group === "0ce"
+            ? "Part A · Fast Retrieval Without Cross-Encoder (Stages 1–7)"
+            : "Part B · With CA1 Cross-Encoder Readout (Stages 8–12)";
+          const gColor = st.group === "0ce" ? "text-cyan-300 bg-slate-900/95" : "text-indigo-300 bg-slate-900/95";
+          html += `<tr class="${gColor} border-y border-slate-700/90">
+            <td colspan="8" class="py-2 px-2.5 font-sans text-xs font-bold uppercase tracking-wider">${gTitle}</td>
+          </tr>`;
+        }
+
+        const rowCls = st.highlight
+          ? (st.group === "0ce" ? "row-hi-0ce" : "row-hi-ce")
+          : "odd:bg-slate-900/30 even:bg-slate-800/20";
+
+        const pillsHtml = st.pills.map(p => {
+          const pCls = st.highlight
+            ? "bg-indigo-500/30 border border-indigo-400/50 text-indigo-200"
+            : "bg-slate-800 border border-slate-700 text-slate-300";
+          return `<span class="px-1.5 py-0.5 rounded text-xs font-semibold ${pCls}">${p}</span>`;
+        }).join(" ");
+
+        const cellSplit = sp => {
+          const a5 = st[sp]["All@5 (%)"], a20 = st[sp]["All@20 (%)"];
+          const b5 = a5 === best[sp + "_5"] ? "font-bold text-cyan-300 underline decoration-cyan-400/70" : "text-slate-100";
+          const b20 = a20 === best[sp + "_20"] ? "font-bold text-cyan-300 underline decoration-cyan-400/70" : "text-slate-100";
+          const dLine = sk !== refKey
+            ? `<div class="text-xs mt-0.5">${fmtDelta(a5, refStage[sp]["All@5 (%)"])} <span class="text-slate-600">/</span> ${fmtDelta(a20, refStage[sp]["All@20 (%)"])}</div>`
+            : `<div class="text-xs mt-0.5 text-slate-500">ref baseline</div>`;
+          return `<td class="py-2.5 px-2.5 text-right align-top">
+            <div><span class="${b5}">${a5.toFixed(2)}</span> <span class="text-slate-500">/</span> <span class="${b20}">${a20.toFixed(2)}</span></div>
+            ${dLine}
+          </td>`;
+        };
+
+        const r5 = st.overall["Recall@5 (%)"], r20 = st.overall["Recall@20 (%)"];
+        const auroc = st.overall["Abstention AUROC (%)"];
+        const cyc = st.overall["Mean Theta Cycles"];
+        const lat = st.overall["Latency (ms/q)"];
+
+        html += `<tr class="data-row ${rowCls}">
+          <td class="py-2.5 px-2.5 font-sans font-semibold align-top ${st.highlight ? "text-white" : "text-slate-200"}">${st.label}</td>
+          <td class="py-2.5 px-2 text-center align-top"><div class="inline-flex flex-wrap justify-center gap-1 font-sans">${pillsHtml}</div></td>
+          ${cellSplit("overall")}
+          ${cellSplit("2hop")}
+          ${cellSplit("3hop")}
+          ${cellSplit("4hop")}
+          <td class="py-2.5 px-2.5 text-right align-top text-slate-200">${r5.toFixed(1)}% / <span class="font-semibold text-white">${r20.toFixed(1)}%</span><div class="text-xs text-slate-400 mt-0.5">MRR ${st.overall["MRR (%)"].toFixed(1)}%</div></td>
+          <td class="py-2.5 px-2.5 text-right align-top text-amber-300 font-semibold">${auroc.toFixed(2)}%<div class="text-xs text-slate-400 font-normal mt-0.5">${cyc.toFixed(2)}c · ${lat.toFixed(1)}ms</div></td>
+        </tr>`;
+      }
+
+      document.getElementById("overview-tbody").innerHTML = html;
+    }
+
+    function renderHopDive() {
+      const titles = {
+        "4hop": "MuSiQue 4-Hop Deep Dive — 267 Queries (4hop1: 166 Linear · 4hop2: 44 Y-Chain · 4hop3: 57 2-Root Merge)",
+        "3hop": "MuSiQue 3-Hop Deep Dive — 266 Queries (3hop1: 205 Linear · 3hop2: 61 2-Root Y-DAG)",
+        "2hop": "MuSiQue 2-Hop Deep Dive — 267 Queries (Linear 2-Step Bridge Chains)",
+        "overall": "MuSiQue Overall Summary — 1,000 Queries (800 Answerable Retrieval + 200 Unanswerable Abstention)"
+      };
+      document.getElementById("hop-dive-title").textContent = titles[currentHop];
+
+      const cols = [
+        "All@5 (%)", "All@20 (%)", "Recall@2 (%)", "Recall@5 (%)", "Recall@20 (%)",
+        "nDCG@5 (%)", "nDCG@20 (%)", "MRR (%)", "Support F1@5 (%)",
+        "Cycle All@5 Lift (%)", "Cycle All@20 Lift (%)", "Mean Theta Cycles"
+      ];
+      const maxByCol = {};
+      for (const c of cols) {
+        if (c !== "Mean Theta Cycles") {
+          maxByCol[c] = Math.max(...STAGE_KEYS.map(k => STAGES[k][currentHop][c]));
+        }
+      }
+
+      document.getElementById("hop-dive-tbody").innerHTML = STAGE_KEYS.map(sk => {
+        const st = STAGES[sk];
+        const d = st[currentHop];
+        const rowCls = st.highlight
+          ? (st.group === "0ce" ? "row-hi-0ce" : "row-hi-ce")
+          : "odd:bg-slate-900/30 even:bg-slate-800/20";
+        const cells = cols.map(c => {
+          const v = d[c];
+          const isBest = c !== "Mean Theta Cycles" && v === maxByCol[c] && v > 0;
+          const cls = isBest ? "font-bold text-cyan-300 underline decoration-cyan-400/70" : "text-slate-200";
+          const prefix = (c.includes("Lift") && v > 0) ? "+" : "";
+          return `<td class="py-2.5 px-2 text-right ${cls}">${prefix}${v.toFixed(2)}</td>`;
+        }).join("");
+        return `<tr class="data-row ${rowCls}">
+          <td class="py-2.5 px-2.5 font-sans font-semibold ${st.highlight ? "text-white" : "text-slate-200"}">${st.label}</td>
+          ${cells}
+        </tr>`;
+      }).join("");
+    }
+
+    function renderMatrix() {
+      document.getElementById("matrix-tbody").innerHTML = METRIC_META.map(([mKey, hb]) => {
+        const vals = STAGE_KEYS.map(sk => STAGES[sk].overall[mKey]);
+        const target = hb === null ? null : (hb ? Math.max(...vals) : Math.min(...vals));
+        const dir = hb === null ? "" : (hb ? " ↑" : " ↓");
+        return `<tr class="data-row odd:bg-slate-900/30 even:bg-slate-800/20">
+          <td class="py-2 pr-3 pl-2 font-sans font-medium text-slate-200">${mKey}<span class="text-slate-500">${dir}</span></td>
+          ${vals.map((v, idx) => {
+            const isB = target !== null && v === target;
+            const isV32 = idx === 6 || idx === 11;
+            const txt = mKey === "Delta_IM" ? (v >= 0 ? "+" : "") + v.toFixed(4) : v.toFixed(2);
+            const cls = isB
+              ? "font-bold text-cyan-300 underline decoration-cyan-400/70"
+              : (isV32 ? "text-indigo-200 font-semibold" : "text-slate-300");
+            return `<td class="py-2 px-1.5 text-right ${cls}">${txt}</td>`;
+          }).join("")}
+        </tr>`;
+      }).join("");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentTab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          const active = b.dataset.tab === currentTab;
+          b.className = active
+            ? "tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-indigo-500 bg-indigo-600 text-white shadow"
+            : "tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800";
+        });
+        ["overview", "hops", "matrix", "dag"].forEach(p => {
+          document.getElementById("panel-" + p).classList.toggle("hidden", p !== currentTab);
+        });
+      });
+    });
+
+    document.querySelectorAll(".hop-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentHop = btn.dataset.hop;
+        document.querySelectorAll(".hop-btn").forEach(b => {
+          const active = b.dataset.hop === currentHop;
+          b.className = active
+            ? "hop-btn px-3 py-1.5 rounded-md font-semibold border border-indigo-500 bg-indigo-600 text-white"
+            : "hop-btn px-3 py-1.5 rounded-md font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700";
+        });
+        renderHopDive();
+      });
+    });
+
+    document.querySelectorAll('input[name="delta-ref"]').forEach(r => r.addEventListener("change", renderOverview));
+
+    renderOverview();
+    renderHopDive();
+    renderMatrix();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1391 @@
+{
+  "hardware": "CUDA GPU (Tesla T4)",
+  "embed_model": "BAAI/bge-base-en-v1.5",
+  "reranker_model": "BAAI/bge-reranker-base",
+  "span_reader_model": "deepset/roberta-base-squad2",
+  "samples_per_dataset": 1000,
+  "zero_label_leakage_verified": true,
+  "v3_2_dag_decomposition_stats": {
+    "HotpotQA": {
+      "decomposed_pct": 17.9,
+      "ge3_node_dag_pct": 3.0,
+      "ge4_node_dag_pct": 0.0,
+      "mean_cycles_executed": 1.94
+    },
+    "2WikiMultiHopQA": {
+      "decomposed_pct": 37.0,
+      "ge3_node_dag_pct": 18.7,
+      "ge4_node_dag_pct": 0.0,
+      "mean_cycles_executed": 1.71
+    },
+    "MuSiQue": {
+      "decomposed_pct": 79.9,
+      "ge3_node_dag_pct": 42.7,
+      "ge4_node_dag_pct": 18.7,
+      "mean_cycles_executed": 3.28
+    },
+    "MuSiQue_4hop_only": {
+      "count": 267,
+      "decomposed_pct": 91.8,
+      "ge3_node_dag_pct": 72.3,
+      "ge4_node_dag_pct": 47.9,
+      "mean_cycles_executed": 3.97
+    }
+  },
+  "corpus_sizes_unique_passages": {
+    "HotpotQA": 9603,
+    "2WikiMultiHopQA": 6403,
+    "MuSiQue": 10347,
+    "Pooled_All3": 26311
+  },
+  "open_corpus_ablation": {
+    "1_v3_2_4hop_dag_0ce": {
+      "HotpotQA": {
+        "All@5 (%)": 89.9,
+        "All@20 (%)": 98.7,
+        "Recall@2 (%)": 79.3,
+        "Recall@5 (%)": 94.5,
+        "Recall@20 (%)": 99.2,
+        "MRR (%)": 94.46,
+        "nDCG@5 (%)": 90.52,
+        "nDCG@20 (%)": 92.29,
+        "Support F1@5 (%)": 54.0,
+        "CIR@5 (%)": 0.0,
+        "CIR@20 (%)": 0.0,
+        "DTR (%)": 46.6,
+        "OIDR (%)": 3.8,
+        "Delta_IM": -0.0414,
+        "Cycle All@5 Lift (%)": 3.9,
+        "Cycle All@20 Lift (%)": 0.8,
+        "Abstention F1 (%)": 0.0,
+        "Abstention AUROC (%)": 0.0,
+        "Mean Theta Cycles": 1.94,
+        "Latency (ms/q)": 5.73
+      },
+      "2WikiMultiHopQA": {
+        "All@5 (%)": 71.0,
+        "All@20 (%)": 81.2,
+        "Recall@2 (%)": 68.62,
+        "Recall@5 (%)": 86.85,
+        "Recall@20 (%)": 92.15,
+        "MRR (%)": 95.6,
+        "nDCG@5 (%)": 86.09,
+        "nDCG@20 (%)": 88.19,
+        "Support F1@5 (%)": 55.82,
+        "CIR@5 (%)": 0.0,
+        "CIR@20 (%)": 0.0,
+        "DTR (%)": 53.0,
+        "OIDR (%)": 2.3,
+        "Delta_IM": 0.03,
+        "Cycle All@5 Lift (%)": 14.4,
+        "Cycle All@20 Lift (%)": 10.8,
+        "Abstention F1 (%)": 0.0,
+        "Abstention AUROC (%)": 0.0,
+        "Mean Theta Cycles": 1.71,
+        "Latency (ms/q)": 6.81
+      },
+      "MuSiQue": {
+        "All@5 (%)": 23.25,
+        "All@20 (%)": 56.75,
+        "Recall@2 (%)": 39.16,
+        "Recall@5 (%)": 55.25,
+        "Recall@20 (%)": 81.27,
+        "MRR (%)": 78.59,
+        "nDCG@5 (%)": 56.13,
+        "nDCG@20 (%)": 66.94,
+        "Support F1@5 (%)": 38.82,
+        "CIR@5 (%)": 0.0,
+        "CIR@20 (%)": 0.0,
+        "DTR (%)": 93.25,
+        "OIDR (%)": 26.88,
+        "Delta_IM": -0.1684,
+        "Cycle All@5 Lift (%)": 6.38,
+        "Cycle All@20 Lift (%)": 18.62,
+        "Abstention F1 (%)": 33.64,
+        "Abstention AUROC (%)": 53.07,
+        "Mean Theta Cycles": 3.28,
+        "Latency (ms/q)": 28.55
+      },
+      "Macro-Average": {
+        "All@5 (%)": 61.38,
+        "All@20 (%)": 78.88,
+        "Recall@2 (%)": 62.36,
+        "Recall@5 (%)": 78.87,
+        "Recall@20 (%)": 90.87,
+        "MRR (%)": 89.55,
+        "nDCG@5 (%)": 77.58,
+        "nDCG@20 (%)": 82.47,
+        "Support F1@5 (%)": 49.55,
+        "CIR@5 (%)": 0.0,
+        "CIR@20 (%)": 0.0,
+        "DTR (%)": 64.28,
+        "OIDR (%)": 10.99,
+        "Delta_IM": -0.0599,
+        "Cycle All@5 Lift (%)": 8.23,
+        "Cycle All@20 Lift (%)": 10.07,
+        "Abstention F1 (%)": 33.64,
+        "Abstention AUROC (%)": 53.07,
+        "Mean Theta Cycles": 2.31,
+        "Latency (ms/q)": 13.7
+      }
+    },
+    "2_v3_2_4hop_dag_ca1_ce": {
+      "HotpotQA": {
+        "All@5 (%)": 95.0,
+        "All@20 (%)": 99.0,
+        "Recall@2 (%)": 89.85,
+        "Recall@5 (%)": 97.25,
+        "Recall@20 (%)": 99.35,
+        "MRR (%)": 97.52,
+        "nDCG@5 (%)": 95.46,
+        "nDCG@20 (%)": 96.3,
+        "Support F1@5 (%)": 55.57,
+        "CIR@5 (%)": 0.0,
+        "CIR@20 (%)": 0.0,
+        "DTR (%)": 46.6,
+        "OIDR (%)": 1.2,
+        "Delta_IM": -0.0414,
+        "Cycle All@5 Lift (%)": 9.0,
+        "Cycle All@20 Lift (%)": 1.1,
+        "Abstention F1 (%)": 0.0,
+        "Abstention AUROC (%)": 0.0,
+        "Mean Theta Cycles": 1.94,
+        "Latency (ms/q)": 176.93
+      },
+      "2WikiMultiHopQA": {
+        "All@5 (%)": 73.7,
+        "All@20 (%)": 82.2,
+        "Recall@2 (%)": 73.5,
+        "Recall@5 (%)": 88.15,
+        "Recall@20 (%)": 92.65,
+        "MRR (%)": 97.16,
+        "nDCG@5 (%)": 88.46,
+        "nDCG@20 (%)": 90.26,
+        "Support F1@5 (%)": 56.69,
+        "CIR@5 (%)": 0.0,
+        "CIR@20 (%)": 0.0,
+        "DTR (%)": 53.0,
+        "OIDR (%)": 2.0,
+        "Delta_IM": 0.03,
+        "Cycle All@5 Lift (%)": 17.1,
+        "Cycle All@20 Lift (%)": 11.8,
+        "Abstention F1 (%)": 0.0,
+        "Abstention AUROC (%)": 0.0,
+        "Mean Theta Cycles": 1.71,
+        "Latency (ms/q)": 217.3
+      },
+      "MuSiQue": {
+        "All@5 (%)": 32.12,
+        "All@20 (%)": 58.88,
+        "Recall@2 (%)": 45.85,
+        "Recall@5 (%)": 63.95,
+        "Recall@20 (%)": 82.08,
+        "MRR (%)": 82.53,
+        "nDCG@5 (%)": 64.06,
+        "nDCG@20 (%)": 71.66,
+        "Support F1@5 (%)": 45.31,
+        "CIR@5 (%)": 0.0,
+        "CIR@20 (%)": 0.0,
+        "DTR (%)": 93.25,
+        "OIDR (%)": 15.38,
+        "Delta_IM": -0.1684,
+        "Cycle All@5 Lift (%)": 15.25,
+        "Cycle All@20 Lift (%)": 20.75,
+        "Abstention F1 (%)": 32.91,
+        "Abstention AUROC (%)": 60.5,
+        "Mean Theta Cycles": 3.28,
+        "Latency (ms/q)": 396.29
+      },
+      "Macro-Average": {
+        "All@5 (%)": 66.94,
+        "All@20 (%)": 80.03,
+        "Recall@2 (%)": 69.73,
+        "Recall@5 (%)": 83.12,
+        "Recall@20 (%)": 91.36,
+        "MRR (%)": 92.4,
+        "nDCG@5 (%)": 82.66,
+        "nDCG@20 (%)": 86.07,
+        "Support F1@5 (%)": 52.52,
+        "CIR@5 (%)": 0.0,
+        "CIR@20 (%)": 0.0,
+        "DTR (%)": 64.28,
+        "OIDR (%)": 6.19,
+        "Delta_IM": -0.0599,
+        "Cycle All@5 Lift (%)": 13.78,
+        "Cycle All@20 Lift (%)": 11.22,
+        "Abstention F1 (%)": 32.91,
+        "Abstention AUROC (%)": 60.5,
+        "Mean Theta Cycles": 2.31,
+        "Latency (ms/q)": 263.51
+      }
+    }
+  },
+  "pooled_stress_ablation": {
+    "1_v3_2_4hop_dag_0ce": {
+      "HotpotQA": {
+        "All@5 (%)": 87.0,
+        "All@20 (%)": 97.7,
+        "Recall@2 (%)": 77.3,
+        "Recall@5 (%)": 93.1,
+        "Recall@20 (%)": 98.7,
+        "MRR (%)": 92.84,
+        "nDCG@5 (%)": 88.74,
+        "nDCG@20 (%)": 90.88,
+        "Support F1@5 (%)": 53.2,
+        "CIR@5 (%)": 8.96,
+        "CIR@20 (%)": 25.37,
+        "DTR (%)": 50.9,
+        "OIDR (%)": 4.5,
+        "Delta_IM": -0.0596,
+        "Cycle All@5 Lift (%)": 3.4,
+        "Cycle All@20 Lift (%)": 0.7,
+        "Abstention F1 (%)": 0.0,
+        "Abstention AUROC (%)": 0.0,
+        "Mean Theta Cycles": 1.96,
+        "Latency (ms/q)": 9.23
+      },
+      "2WikiMultiHopQA": {
+        "All@5 (%)": 68.9,
+        "All@20 (%)": 80.0,
+        "Recall@2 (%)": 67.5,
+        "Recall@5 (%)": 85.9,
+        "Recall@20 (%)": 91.72,
+        "MRR (%)": 95.1,
+        "nDCG@5 (%)": 85.13,
+        "nDCG@20 (%)": 87.41,
+        "Support F1@5 (%)": 55.2,
+        "CIR@5 (%)": 15.58,
+        "CIR@20 (%)": 32.16,
+        "DTR (%)": 55.8,
+        "OIDR (%)": 2.8,
+        "Delta_IM": 0.0136,
+        "Cycle All@5 Lift (%)": 13.9,
+        "Cycle All@20 Lift (%)": 11.5,
+        "Abstention F1 (%)": 0.0,
+        "Abstention AUROC (%)": 0.0,
+        "Mean Theta Cycles": 1.71,
+        "Latency (ms/q)": 10.72
+      },
+      "MuSiQue": {
+        "All@5 (%)": 19.88,
+        "All@20 (%)": 51.25,
+        "Recall@2 (%)": 37.6,
+        "Recall@5 (%)": 51.85,
+        "Recall@20 (%)": 78.16,
+        "MRR (%)": 78.15,
+        "nDCG@5 (%)": 53.72,
+        "nDCG@20 (%)": 64.78,
+        "Support F1@5 (%)": 36.5,
+        "CIR@5 (%)": 15.56,
+        "CIR@20 (%)": 24.82,
+        "DTR (%)": 94.75,
+        "OIDR (%)": 27.75,
+        "Delta_IM": -0.1817,
+        "Cycle All@5 Lift (%)": 4.38,
+        "Cycle All@20 Lift (%)": 18.0,
+        "Abstention F1 (%)": 32.49,
+        "Abstention AUROC (%)": 51.68,
+        "Mean Theta Cycles": 3.29,
+        "Latency (ms/q)": 36.52
+      },
+      "Macro-Average": {
+        "All@5 (%)": 58.59,
+        "All@20 (%)": 76.32,
+        "Recall@2 (%)": 60.8,
+        "Recall@5 (%)": 76.95,
+        "Recall@20 (%)": 89.53,
+        "MRR (%)": 88.7,
+        "nDCG@5 (%)": 75.86,
+        "nDCG@20 (%)": 81.02,
+        "Support F1@5 (%)": 48.3,
+        "CIR@5 (%)": 13.37,
+        "CIR@20 (%)": 27.45,
+        "DTR (%)": 67.15,
+        "OIDR (%)": 11.68,
+        "Delta_IM": -0.0759,
+        "Cycle All@5 Lift (%)": 7.23,
+        "Cycle All@20 Lift (%)": 10.07,
+        "Abstention F1 (%)": 32.49,
+        "Abstention AUROC (%)": 51.68,
+        "Mean Theta Cycles": 2.32,
+        "Latency (ms/q)": 18.82
+      }
+    },
+    "2_v3_2_4hop_dag_ca1_ce": {
+      "HotpotQA": {
+        "All@5 (%)": 94.6,
+        "All@20 (%)": 97.9,
+        "Recall@2 (%)": 88.1,
+        "Recall@5 (%)": 97.1,
+        "Recall@20 (%)": 98.8,
+        "MRR (%)": 96.78,
+        "nDCG@5 (%)": 94.7,
+        "nDCG@20 (%)": 95.36,
+        "Support F1@5 (%)": 55.49,
+        "CIR@5 (%)": 9.02,
+        "CIR@20 (%)": 24.75,
+        "DTR (%)": 50.9,
+        "OIDR (%)": 1.1,
+        "Delta_IM": -0.0596,
+        "Cycle All@5 Lift (%)": 11.0,
+        "Cycle All@20 Lift (%)": 0.9,
+        "Abstention F1 (%)": 0.0,
+        "Abstention AUROC (%)": 0.0,
+        "Mean Theta Cycles": 1.96,
+        "Latency (ms/q)": 179.56
+      },
+      "2WikiMultiHopQA": {
+        "All@5 (%)": 71.4,
+        "All@20 (%)": 80.3,
+        "Recall@2 (%)": 72.6,
+        "Recall@5 (%)": 87.33,
+        "Recall@20 (%)": 91.88,
+        "MRR (%)": 97.28,
+        "nDCG@5 (%)": 87.73,
+        "nDCG@20 (%)": 89.45,
+        "Support F1@5 (%)": 56.19,
+        "CIR@5 (%)": 19.1,
+        "CIR@20 (%)": 32.86,
+        "DTR (%)": 55.8,
+        "OIDR (%)": 2.4,
+        "Delta_IM": 0.0136,
+        "Cycle All@5 Lift (%)": 16.4,
+        "Cycle All@20 Lift (%)": 11.8,
+        "Abstention F1 (%)": 0.0,
+        "Abstention AUROC (%)": 0.0,
+        "Mean Theta Cycles": 1.71,
+        "Latency (ms/q)": 218.5
+      },
+      "MuSiQue": {
+        "All@5 (%)": 29.25,
+        "All@20 (%)": 55.5,
+        "Recall@2 (%)": 44.46,
+        "Recall@5 (%)": 61.88,
+        "Recall@20 (%)": 79.83,
+        "MRR (%)": 81.21,
+        "nDCG@5 (%)": 61.97,
+        "nDCG@20 (%)": 69.51,
+        "Support F1@5 (%)": 43.82,
+        "CIR@5 (%)": 15.74,
+        "CIR@20 (%)": 25.66,
+        "DTR (%)": 94.75,
+        "OIDR (%)": 14.75,
+        "Delta_IM": -0.1817,
+        "Cycle All@5 Lift (%)": 13.75,
+        "Cycle All@20 Lift (%)": 22.25,
+        "Abstention F1 (%)": 30.15,
+        "Abstention AUROC (%)": 57.18,
+        "Mean Theta Cycles": 3.29,
+        "Latency (ms/q)": 404.05
+      },
+      "Macro-Average": {
+        "All@5 (%)": 65.08,
+        "All@20 (%)": 77.9,
+        "Recall@2 (%)": 68.39,
+        "Recall@5 (%)": 82.1,
+        "Recall@20 (%)": 90.17,
+        "MRR (%)": 91.76,
+        "nDCG@5 (%)": 81.47,
+        "nDCG@20 (%)": 84.77,
+        "Support F1@5 (%)": 51.83,
+        "CIR@5 (%)": 14.62,
+        "CIR@20 (%)": 27.76,
+        "DTR (%)": 67.15,
+        "OIDR (%)": 6.08,
+        "Delta_IM": -0.0759,
+        "Cycle All@5 Lift (%)": 13.72,
+        "Cycle All@20 Lift (%)": 11.65,
+        "Abstention F1 (%)": 30.15,
+        "Abstention AUROC (%)": 57.18,
+        "Mean Theta Cycles": 2.32,
+        "Latency (ms/q)": 267.37
+      }
+    }
+  },
+  "question_type_breakdowns_open_corpus": {
+    "HotpotQA": {
+      "1_v3_2_4hop_dag_0ce": {
+        "bridge": {
+          "All@5 (%)": 83.8,
+          "All@20 (%)": 97.4,
+          "Recall@2 (%)": 71.0,
+          "Recall@5 (%)": 91.0,
+          "Recall@20 (%)": 98.4,
+          "MRR (%)": 89.8,
+          "nDCG@5 (%)": 84.97,
+          "nDCG@20 (%)": 87.73,
+          "Support F1@5 (%)": 52.0,
+          "CIR@5 (%)": 0.0,
+          "CIR@20 (%)": 0.0,
+          "DTR (%)": 66.4,
+          "OIDR (%)": 5.4,
+          "Delta_IM": -0.0545,
+          "Cycle All@5 Lift (%)": 8.4,
+          "Cycle All@20 Lift (%)": 1.6,
+          "Abstention F1 (%)": 0.0,
+          "Abstention AUROC (%)": 0.0,
+          "Mean Theta Cycles": 2.72,
+          "Latency (ms/q)": 5.73
+        },
+        "comparison": {
+          "All@5 (%)": 96.0,
+          "All@20 (%)": 100.0,
+          "Recall@2 (%)": 87.6,
+          "Recall@5 (%)": 98.0,
+          "Recall@20 (%)": 100.0,
+          "MRR (%)": 99.12,
+          "nDCG@5 (%)": 96.07,
+          "nDCG@20 (%)": 96.86,
+          "Support F1@5 (%)": 56.0,
+          "CIR@5 (%)": 0.0,
+          "CIR@20 (%)": 0.0,
+          "DTR (%)": 26.8,
+          "OIDR (%)": 2.2,
+          "Delta_IM": -0.0283,
+          "Cycle All@5 Lift (%)": -0.6,
+          "Cycle All@20 Lift (%)": 0.0,
+          "Abstention F1 (%)": 0.0,
+          "Abstention AUROC (%)": 0.0,
+          "Mean Theta Cycles": 1.16,
+          "Latency (ms/q)": 5.52
+        }
+      },
+      "2_v3_2_4hop_dag_ca1_ce": {
+        "bridge": {
+          "All@5 (%)": 91.0,
+          "All@20 (%)": 98.0,
+          "Recall@2 (%)": 84.3,
+          "Recall@5 (%)": 95.0,
+          "Recall@20 (%)": 98.7,
+          "MRR (%)": 96.17,
+          "nDCG@5 (%)": 92.62,
+          "nDCG@20 (%)": 94.08,
+          "Support F1@5 (%)": 54.29,
+          "CIR@5 (%)": 0.0,
+          "CIR@20 (%)": 0.0,
+          "DTR (%)": 66.4,
+          "OIDR (%)": 2.0,
+          "Delta_IM": -0.0545,
+          "Cycle All@5 Lift (%)": 15.6,
+          "Cycle All@20 Lift (%)": 2.2,
+          "Abstention F1 (%)": 0.0,
+          "Abstention AUROC (%)": 0.0,
+          "Mean Theta Cycles": 2.72,
+          "Latency (ms/q)": 176.93
+        },
+        "comparison": {
+          "All@5 (%)": 99.0,
+          "All@20 (%)": 100.0,
+          "Recall@2 (%)": 95.4,
+          "Recall@5 (%)": 99.5,
+          "Recall@20 (%)": 100.0,
+          "MRR (%)": 98.87,
+          "nDCG@5 (%)": 98.31,
+          "nDCG@20 (%)": 98.51,
+          "Support F1@5 (%)": 56.86,
+          "CIR@5 (%)": 0.0,
+          "CIR@20 (%)": 0.0,
+          "DTR (%)": 26.8,
+          "OIDR (%)": 0.4,
+          "Delta_IM": -0.0283,
+          "Cycle All@5 Lift (%)": 2.4,
+          "Cycle All@20 Lift (%)": 0.0,
+          "Abstention F1 (%)": 0.0,
+          "Abstention AUROC (%)": 0.0,
+          "Mean Theta Cycles": 1.16,
+          "Latency (ms/q)": 176.72
+        }
+      }
+    },
+    "2WikiMultiHopQA": {
+      "1_v3_2_4hop_dag_0ce": {
+        "bridge_comparison": {
+          "All@5 (%)": 44.4,
+          "All@20 (%)": 52.8,
+          "Recall@2 (%)": 47.3,
+          "Recall@5 (%)": 78.0,
+          "Recall@20 (%)": 82.6,
+          "MRR (%)": 97.73,
+          "nDCG@5 (%)": 82.69,
+          "nDCG@20 (%)": 84.84,
+          "Support F1@5 (%)": 69.33,
+          "CIR@5 (%)": 0.0,
+          "CIR@20 (%)": 0.0,
+          "DTR (%)": 69.2,
+          "OIDR (%)": 2.0,
+          "Delta_IM": 0.0927,
+          "Cycle All@5 Lift (%)": 38.4,
+          "Cycle All@20 Lift (%)": 30.0,
+          "Abstention F1 (%)": 0.0,
+          "Abstention AUROC (%)": 0.0,
+          "Mean Theta Cycles": 1.76,
+          "Latency (ms/q)": 6.81
+        },
+        "comparison": {
+          "All@5 (%)": 98.8,
+          "All@20 (%)": 100.0,
+          "Recall@2 (%)": 90.8,
+          "Recall@5 (%)": 99.4,
+          "Recall@20 (%)": 100.0,
+          "MRR (%)": 98.43,
+          "nDCG@5 (%)": 97.21,
+          "nDCG@20 (%)": 97.44,
+          "Support F1@5 (%)": 56.8,
+          "CIR@5 (%)": 0.0,
+          "CIR@20 (%)": 0.0,
+          "DTR (%)": 18.0,
+          "OIDR (%)": 0.4,
+          "Delta_IM": -0.004,
+          "Cycle All@5 Lift (%)": 0.0,
+          "Cycle All@20 Lift (%)": 0.0,
+          "Abstention F1 (%)": 0.0,
+          "Abstention AUROC (%)": 0.0,
+          "Mean Theta Cycles": 1.01,
+          "Latency (ms/q)": 6.81
+        },
+        "compositional": {
+          "All@5 (%)": 74.0,
+          "All@20 (%)": 84.8,
+          "Recall@2 (%)": 72.0,
+          "Recall@5 (%)": 86.8,
+          "Recall@20 (%)": 92.4,
+          "MRR (%)": 94.61,
+          "nDCG@5 (%)": 84.72,
+          "nDCG@20 (%)": 86.84,
+          "Support F1@5 (%)": 49.6,
+          "CIR@5 (%)": 0.0,
+          "CIR@20 (%)": 0.0,
+          "DTR (%)": 57.6,
+          "OIDR (%)": 2.0,
+          "Delta_IM": 0.0227,
+          "Cycle All@5 Lift (%)": 9.6,
+          "Cycle All@20 Lift (%)": 7.6,
+          "Abstention F1 (%)": 0.0,
+          "Abstention AUROC (%)": 0.0,
+          "Mean Theta Cycles": 2.09,
+          "Latency (ms/q)": 6.67
+        },
+        "inference": {
+          "All@5 (%)": 66.8,
+          "All@20 (%)": 87.2,
+          "Recall@2 (%)": 64.4,
+          "Recall@5 (%)": 83.2,
+          "Recall@20 (%)": 93.6,
+          "MRR (%)": 91.64,
+          "nDCG@5 (%)": 79.74,
+          "nDCG@20 (%)": 83.64,
+          "Support F1@5 (%)": 47.54,
+          "CIR@5 (%)": 0.0,
+          "CIR@20 (%)": 0.0,
+          "DTR (%)": 67.2,
+          "OIDR (%)": 4.8,
+          "Delta_IM": 0.0086,
+          "Cycle All@5 Lift (%)": 9.6,
+          "Cycle All@20 Lift (%)": 5.6,
+          "Abstention F1 (%)": 0.0,
+          "Abstention AUROC (%)": 0.0,
+          "Mean Theta Cycles": 2.0,
+          "Latency (ms/q)": 6.81
+        }
+      },
+      "2_v3_2_4hop_dag_ca1_ce": {
+        "bridge_comparison": {
+          "All@5 (%)": 48.0,
+          "All@20 (%)": 54.0,
+          "Recall@2 (%)": 49.0,
+          "Recall@5 (%)": 79.6,
+          "Recall@20 (%)": 83.2,
+          "MRR (%)": 99.4,
+          "nDCG@5 (%)": 84.83,
+          "nDCG@20 (%)": 86.53,
+          "Support F1@5 (%)": 70.76,
+          "CIR@5 (%)": 0.0,
+          "CIR@20 (%)": 0.0,
+          "DTR (%)": 69.2,
+          "OIDR (%)": 2.0,
+          "Delta_IM": 0.0927,
+          "Cycle All@5 Lift (%)": 42.0,
+          "Cycle All@20 Lift (%)": 31.2,
+          "Abstention F1 (%)": 0.0,
+          "Abstention AUROC (%)": 0.0,
+          "Mean Theta Cycles": 1.76,
+          "Latency (ms/q)": 217.3
+        },
+        "comparison": {
+          "All@5 (%)": 99.6,
+          "All@20 (%)": 100.0,
+          "Recall@2 (%)": 98.2,
+          "Recall@5 (%)": 99.8,
+          "Recall@20 (%)": 100.0,
+          "MRR (%)": 99.2,
+          "nDCG@5 (%)": 99.18,
+          "nDCG@20 (%)": 99.26,
+          "Support F1@5 (%)": 57.03,
+          "CIR@5 (%)": 0.0,
+          "CIR@20 (%)": 0.0,
+          "DTR (%)": 18.0,
+          "OIDR (%)": 0.4,
+          "Delta_IM": -0.004,
+          "Cycle All@5 Lift (%)": 0.8,
+          "Cycle All@20 Lift (%)": 0.0,
+          "Abstention F1 (%)": 0.0,
+          "Abstention AUROC (%)": 0.0,
+          "Mean Theta Cycles": 1.01,
+          "Latency (ms/q)": 217.3
+        },
+        "compositional": {
+          "All@5 (%)": 76.8,
+          "All@20 (%)": 86.4,
+          "Recall@2 (%)": 79.2,
+          "Recall@5 (%)": 88.2,
+          "Recall@20 (%)": 93.2,
+          "MRR (%)": 97.49,
+          "nDCG@5 (%)": 88.0,
+          "nDCG@20 (%)": 89.91,
+          "Support F1@5 (%)": 50.4,
+          "CIR@5 (%)": 0.0,
+          "CIR@20 (%)": 0.0,
+          "DTR (%)": 57.6,
+          "OIDR (%)": 1.2,
+          "Delta_IM": 0.0227,
+          "Cycle All@5 Lift (%)": 12.4,
+          "Cycle All@20 Lift (%)": 9.2,
+          "Abstention F1 (%)": 0.0,
+          "Abstention AUROC (%)": 0.0,
+          "Mean Theta Cycles": 2.09,
+          "Latency (ms/q)": 217.16
+        },
+        "inference": {
+          "All@5 (%)": 70.4,
+          "All@20 (%)": 88.4,
+          "Recall@2 (%)": 67.6,
+          "Recall@5 (%)": 85.0,
+          "Recall@20 (%)": 94.2,
+          "MRR (%)": 92.57,
+          "nDCG@5 (%)": 81.83,
+          "nDCG@20 (%)": 85.34,
+          "Support F1@5 (%)": 48.57,
+          "CIR@5 (%)": 0.0,
+          "CIR@20 (%)": 0.0,
+          "DTR (%)": 67.2,
+          "OIDR (%)": 4.4,
+          "Delta_IM": 0.0086,
+          "Cycle All@5 Lift (%)": 13.2,
+          "Cycle All@20 Lift (%)": 6.8,
+          "Abstention F1 (%)": 0.0,
+          "Abstention AUROC (%)": 0.0,
+          "Mean Theta Cycles": 2.0,
+          "Latency (ms/q)": 217.3
+        }
+      }
+    },
+    "MuSiQue": {
+      "1_v3_2_4hop_dag_0ce": {
+        "2hop": {
+          "All@5 (%)": 56.18,
+          "All@20 (%)": 88.39,
+          "Recall@2 (%)": 55.43,
+          "Recall@5 (%)": 73.03,
+          "Recall@20 (%)": 94.01,
+          "MRR (%)": 78.73,
+          "nDCG@5 (%)": 68.39,
+          "nDCG@20 (%)": 76.01,
+          "Support F1@5 (%)": 41.73,
+          "CIR@5 (%)": 0.0,
+          "CIR@20 (%)": 0.0,
+          "DTR (%)": 80.52,
+          "OIDR (%)": 15.73,
+          "Delta_IM": -0.0924,
+          "Cycle All@5 Lift (%)": 10.86,
+          "Cycle All@20 Lift (%)": 14.23,
+          "Abstention F1 (%)": 0.0,
+          "Abstention AUROC (%)": 0.0,
+          "Mean Theta Cycles": 2.52,
+          "Latency (ms/q)": 28.55
+        },
+        "3hop": {
+          "All@5 (%)": 12.41,
+          "All@20 (%)": 55.64,
+          "Recall@2 (%)": 36.47,
+          "Recall@5 (%)": 55.26,
+          "Recall@20 (%)": 82.58,
+          "MRR (%)": 81.95,
+          "nDCG@5 (%)": 56.79,
+          "nDCG@20 (%)": 68.18,
+          "Support F1@5 (%)": 41.45,
+          "CIR@5 (%)": 0.0,
+          "CIR@20 (%)": 0.0,
+          "DTR (%)": 99.25,
+          "OIDR (%)": 28.95,
+          "Delta_IM": -0.2028,
+          "Cycle All@5 Lift (%)": 7.14,
+          "Cycle All@20 Lift (%)": 21.43,
+          "Abstention F1 (%)": 0.0,
+          "Abstention AUROC (%)": 0.0,
+          "Mean Theta Cycles": 3.53,
+          "Latency (ms/q)": 28.55
+        },
+        "4hop": {
+          "All@5 (%)": 1.12,
+          "All@20 (%)": 26.22,
+          "Recall@2 (%)": 25.56,
+          "Recall@5 (%)": 37.45,
+          "Recall@20 (%)": 67.23,
+          "MRR (%)": 75.1,
+          "nDCG@5 (%)": 43.21,
+          "nDCG@20 (%)": 56.65,
+          "Support F1@5 (%)": 33.29,
+          "CIR@5 (%)": 0.0,
+          "CIR@20 (%)": 0.0,
+          "DTR (%)": 100.0,
+          "OIDR (%)": 35.96,
+          "Delta_IM": -0.21,
+          "Cycle All@5 Lift (%)": 1.12,
+          "Cycle All@20 Lift (%)": 20.22,
+          "Abstention F1 (%)": 0.0,
+          "Abstention AUROC (%)": 0.0,
+          "Mean Theta Cycles": 3.97,
+          "Latency (ms/q)": 29.63
+        },
+        "unanswerable": {
+          "All@5 (%)": 0.0,
+          "All@20 (%)": 0.0,
+          "Recall@2 (%)": 0.0,
+          "Recall@5 (%)": 0.0,
+          "Recall@20 (%)": 0.0,
+          "MRR (%)": 0.0,
+          "nDCG@5 (%)": 0.0,
+          "nDCG@20 (%)": 0.0,
+          "Support F1@5 (%)": 0.0,
+          "CIR@5 (%)": 0.0,
+          "CIR@20 (%)": 0.0,
+          "DTR (%)": 0.0,
+          "OIDR (%)": 0.0,
+          "Delta_IM": 0.0,
+          "Cycle All@5 Lift (%)": 0.0,
+          "Cycle All@20 Lift (%)": 0.0,
+          "Abstention F1 (%)": 0.0,
+          "Abstention AUROC (%)": 0.0,
+          "Mean Theta Cycles": 3.06,
+          "Latency (ms/q)": 28.55
+        }
+      },
+      "2_v3_2_4hop_dag_ca1_ce": {
+        "2hop": {
+          "All@5 (%)": 68.16,
+          "All@20 (%)": 87.27,
+          "Recall@2 (%)": 65.54,
+          "Recall@5 (%)": 81.27,
+          "Recall@20 (%)": 93.45,
+          "MRR (%)": 83.81,
+          "nDCG@5 (%)": 76.81,
+          "nDCG@20 (%)": 81.42,
+          "Support F1@5 (%)": 46.44,
+          "CIR@5 (%)": 0.0,
+          "CIR@20 (%)": 0.0,
+          "DTR (%)": 80.52,
+          "OIDR (%)": 8.24,
+          "Delta_IM": -0.0924,
+          "Cycle All@5 Lift (%)": 22.85,
+          "Cycle All@20 Lift (%)": 13.11,
+          "Abstention F1 (%)": 0.0,
+          "Abstention AUROC (%)": 0.0,
+          "Mean Theta Cycles": 2.52,
+          "Latency (ms/q)": 396.29
+        },
+        "3hop": {
+          "All@5 (%)": 19.92,
+          "All@20 (%)": 61.65,
+          "Recall@2 (%)": 42.98,
+          "Recall@5 (%)": 63.28,
+          "Recall@20 (%)": 85.21,
+          "MRR (%)": 83.43,
+          "nDCG@5 (%)": 63.85,
+          "nDCG@20 (%)": 72.85,
+          "Support F1@5 (%)": 47.46,
+          "CIR@5 (%)": 0.0,
+          "CIR@20 (%)": 0.0,
+          "DTR (%)": 99.25,
+          "OIDR (%)": 18.05,
+          "Delta_IM": -0.2028,
+          "Cycle All@5 Lift (%)": 14.66,
+          "Cycle All@20 Lift (%)": 27.44,
+          "Abstention F1 (%)": 0.0,
+          "Abstention AUROC (%)": 0.0,
+          "Mean Theta Cycles": 3.53,
+          "Latency (ms/q)": 396.29
+        },
+        "4hop": {
+          "All@5 (%)": 8.24,
+          "All@20 (%)": 27.72,
+          "Recall@2 (%)": 29.03,
+          "Recall@5 (%)": 47.28,
+          "Recall@20 (%)": 67.6,
+          "MRR (%)": 80.35,
+          "nDCG@5 (%)": 51.53,
+          "nDCG@20 (%)": 60.72,
+          "Support F1@5 (%)": 42.03,
+          "CIR@5 (%)": 0.0,
+          "CIR@20 (%)": 0.0,
+          "DTR (%)": 100.0,
+          "OIDR (%)": 19.85,
+          "Delta_IM": -0.21,
+          "Cycle All@5 Lift (%)": 8.24,
+          "Cycle All@20 Lift (%)": 21.72,
+          "Abstention F1 (%)": 0.0,
+          "Abstention AUROC (%)": 0.0,
+          "Mean Theta Cycles": 3.97,
+          "Latency (ms/q)": 397.37
+        },
+        "unanswerable": {
+          "All@5 (%)": 0.0,
+          "All@20 (%)": 0.0,
+          "Recall@2 (%)": 0.0,
+          "Recall@5 (%)": 0.0,
+          "Recall@20 (%)": 0.0,
+          "MRR (%)": 0.0,
+          "nDCG@5 (%)": 0.0,
+          "nDCG@20 (%)": 0.0,
+          "Support F1@5 (%)": 0.0,
+          "CIR@5 (%)": 0.0,
+          "CIR@20 (%)": 0.0,
+          "DTR (%)": 0.0,
+          "OIDR (%)": 0.0,
+          "Delta_IM": 0.0,
+          "Cycle All@5 Lift (%)": 0.0,
+          "Cycle All@20 Lift (%)": 0.0,
+          "Abstention F1 (%)": 0.0,
+          "Abstention AUROC (%)": 0.0,
+          "Mean Theta Cycles": 3.06,
+          "Latency (ms/q)": 396.29
+        }
+      }
+    }
+  },
+  "pooled_v3_2_failure_distribution": {
+    "(3) Bridge Buried in Ranks 6-20": 197,
+    "(4) Missing Deep Multi-Hop Bridge (>20)": 362,
+    "(2) mPFC Over-Inhibition": 131,
+    "(1) Cross-Context Intrusion": 216,
+    "(5) False Confidence on Unanswerable": 121
+  },
+  "solved_3_and_4hop_dag_examples": [
+    {
+      "qid": "musique_3hop1__268450_503371_21711",
+      "question_type": "3hop",
+      "all_at_5": 0.0,
+      "all_at_20": 1.0,
+      "num_dag_nodes": 3,
+      "theta_cycles": 4,
+      "question": "When was the Palau de la Generalitat built in the city in which died the man called Martin of the region of Spain where Berdejo is located?",
+      "instantiated_subqueries": [
+        "What is the region of Spain?",
+        "What is the city in which died the man called Martin of Iberian Peninsula where Berdejo is located?",
+        "When was the Palau de la Generalitat built in Aragon?"
+      ],
+      "verified_slots": [
+        {
+          "subq": "What is the city in which died the man called Martin of Iberian Peninsula where Berdejo is located?",
+          "answer": "Iberian Peninsula",
+          "conf": 0.883,
+          "cycle": 2
+        },
+        {
+          "subq": "When was the Palau de la Generalitat built in Aragon?",
+          "answer": "Aragon",
+          "conf": 0.691,
+          "cycle": 3
+        }
+      ]
+    },
+    {
+      "qid": "musique_4hop3__524186_219173_638950_72134",
+      "question_type": "4hop",
+      "all_at_5": 0.0,
+      "all_at_20": 1.0,
+      "num_dag_nodes": 4,
+      "theta_cycles": 4,
+      "question": "When did the city where Greenwood Laboratory School is located become capitol of the state where the screenwriter of The Poor Boob was born?",
+      "instantiated_subqueries": [
+        "Who is the screenwriter of The Poor Boob?",
+        "What is the city where Greenwood Laboratory School is located?",
+        "What is the state where Margaret Mayo, Z. Wall Covington and Gardner Hunting was born?",
+        "When did Springfield become capitol of Brownsville?"
+      ],
+      "verified_slots": [
+        {
+          "subq": "What is the state where Margaret Mayo, Z. Wall Covington and Gardner Hunting was born?",
+          "answer": "Margaret Mayo, Z. Wall Covington and Gardner Hunting",
+          "conf": 0.957,
+          "cycle": 2
+        },
+        {
+          "subq": "When did Springfield become capitol of Brownsville?",
+          "answer": "Brownsville | Springfield",
+          "conf": 0.62,
+          "cycle": 3
+        }
+      ]
+    },
+    {
+      "qid": "musique_3hop2__132957_133292_40768",
+      "question_type": "3hop",
+      "all_at_5": 1.0,
+      "all_at_20": 1.0,
+      "num_dag_nodes": 4,
+      "theta_cycles": 4,
+      "question": "When did Nissan along with the creator of the Hino Dutro and the maker of the Acura Legend open US assembly plants?",
+      "instantiated_subqueries": [
+        "What is the maker of the Acura Legend?",
+        "Who is the creator of the Hino Dutro?",
+        "What is the along with Hino Motors?",
+        "When did NissToyota Dyna and Honda open US assembly plants?"
+      ],
+      "verified_slots": [
+        {
+          "subq": "What is the along with Hino Motors?",
+          "answer": "Hino Motors",
+          "conf": 0.974,
+          "cycle": 2
+        },
+        {
+          "subq": "When did NissToyota Dyna and Honda open US assembly plants?",
+          "answer": "Honda | Toyota Dyna",
+          "conf": 0.945,
+          "cycle": 3
+        }
+      ]
+    },
+    {
+      "qid": "musique_3hop1__389761_567566_84283",
+      "question_type": "3hop",
+      "all_at_5": 1.0,
+      "all_at_20": 1.0,
+      "num_dag_nodes": 3,
+      "theta_cycles": 3,
+      "question": "Who owns the record label of the Another Page performer?",
+      "instantiated_subqueries": [
+        "Who is the performer of Another Page?",
+        "What is the record label of Christopher Cross?",
+        "Who owns Warner Bros. Records?"
+      ],
+      "verified_slots": [
+        {
+          "subq": "What is the record label of Christopher Cross?",
+          "answer": "Christopher Cross",
+          "conf": 0.962,
+          "cycle": 2
+        },
+        {
+          "subq": "Who owns Warner Bros. Records?",
+          "answer": "Warner Bros. Records",
+          "conf": 0.969,
+          "cycle": 3
+        }
+      ]
+    },
+    {
+      "qid": "musique_4hop3__373573_132409_223216_35031",
+      "question_type": "4hop",
+      "all_at_5": 0.0,
+      "all_at_20": 1.0,
+      "num_dag_nodes": 5,
+      "theta_cycles": 5,
+      "question": "The band Pathology formed in a city whose urban area ranks where by size among the urban areas of the state where the Still Swingin' song's band formed?",
+      "instantiated_subqueries": [
+        "What is the Still Swingin' song's band formed?",
+        "What is the state where Papa Roach?",
+        "What is the urban areas of Vacaville, California?",
+        "What is the city whose urban area ranks where by size among Southern California?",
+        "The band Pathology formed in Los Angeles and San Diego?"
+      ],
+      "verified_slots": [
+        {
+          "subq": "What is the state where Papa Roach?",
+          "answer": "Papa Roach",
+          "conf": 0.962,
+          "cycle": 2
+        },
+        {
+          "subq": "What is the urban areas of Vacaville, California?",
+          "answer": "Vacaville, California",
+          "conf": 0.808,
+          "cycle": 3
+        },
+        {
+          "subq": "What is the city whose urban area ranks where by size among Southern California?",
+          "answer": "Southern California",
+          "conf": 0.62,
+          "cycle": 4
+        },
+        {
+          "subq": "The band Pathology formed in Los Angeles and San Diego?",
+          "answer": "Los Angeles and San Diego",
+          "conf": 0.934,
+          "cycle": 5
+        }
+      ]
+    },
+    {
+      "qid": "musique_3hop1__390489_502967_84283",
+      "question_type": "3hop",
+      "all_at_5": 0.0,
+      "all_at_20": 1.0,
+      "num_dag_nodes": 3,
+      "theta_cycles": 3,
+      "question": "Who is the owner of the record label of the performer of Flamenco a Go-Go?",
+      "instantiated_subqueries": [
+        "Who is the performer of Flamenco a Go-Go?",
+        "What is the record label of Steve Stevens?",
+        "Who is the owner of Warner Bros. Records?"
+      ],
+      "verified_slots": [
+        {
+          "subq": "What is the record label of Steve Stevens?",
+          "answer": "Steve Stevens",
+          "conf": 0.967,
+          "cycle": 2
+        },
+        {
+          "subq": "Who is the owner of Warner Bros. Records?",
+          "answer": "Warner Bros. Records",
+          "conf": 0.873,
+          "cycle": 3
+        }
+      ]
+    },
+    {
+      "qid": "musique_3hop1__141138_2053_5289",
+      "question_type": "3hop",
+      "all_at_5": 1.0,
+      "all_at_20": 1.0,
+      "num_dag_nodes": 3,
+      "theta_cycles": 4,
+      "question": "What UK label was bought by the company which, along with ABC and the network which broadcasted The Chisholms, is the other major broadcaster based in NY?",
+      "instantiated_subqueries": [
+        "What is the network which broadcasted The Chisholms?",
+        "What is the company which , along with ABC and NBC, is the other major broadcaster based in NY?",
+        "What UK label was bought by CBS?"
+      ],
+      "verified_slots": [
+        {
+          "subq": "What is the company which , along with ABC and NBC, is the other major broadcaster based in NY?",
+          "answer": "NBC",
+          "conf": 0.695,
+          "cycle": 2
+        },
+        {
+          "subq": "What UK label was bought by CBS?",
+          "answer": "CBS",
+          "conf": 0.974,
+          "cycle": 3
+        }
+      ]
+    },
+    {
+      "qid": "musique_4hop3__524186_219173_862998_72134",
+      "question_type": "4hop",
+      "all_at_5": 0.0,
+      "all_at_20": 1.0,
+      "num_dag_nodes": 4,
+      "theta_cycles": 4,
+      "question": "When did the city where Hillcrest High School is located become capitol of the state where the screenwriter of The Poor Boob was born?",
+      "instantiated_subqueries": [
+        "Who is the screenwriter of The Poor Boob?",
+        "What is the city where Hillcrest High School is located?",
+        "What is the state where Margaret Mayo, Z. Wall Covington and Gardner Hunting was born?",
+        "When did Springfield become capitol of Brownsville?"
+      ],
+      "verified_slots": [
+        {
+          "subq": "What is the state where Margaret Mayo, Z. Wall Covington and Gardner Hunting was born?",
+          "answer": "Margaret Mayo, Z. Wall Covington and Gardner Hunting",
+          "conf": 0.957,
+          "cycle": 2
+        },
+        {
+          "subq": "When did Springfield become capitol of Brownsville?",
+          "answer": "Brownsville | Springfield",
+          "conf": 0.62,
+          "cycle": 3
+        }
+      ]
+    },
+    {
+      "qid": "musique_3hop1__120881_2053_52946",
+      "question_type": "3hop",
+      "all_at_5": 0.0,
+      "all_at_20": 1.0,
+      "num_dag_nodes": 3,
+      "theta_cycles": 4,
+      "question": "When is Celebrity Big Brother coming to the network which, along with ABC and the network which released Stand Against Fear, is the other major broadcaster based in NY?",
+      "instantiated_subqueries": [
+        "What is the network which released Stand Against Fear?",
+        "What is the network which , along with ABC and NBC, is the other major broadcaster based in NY?",
+        "When is Celebrity Big Brother coming to CBS?"
+      ],
+      "verified_slots": [
+        {
+          "subq": "What is the network which , along with ABC and NBC, is the other major broadcaster based in NY?",
+          "answer": "NBC",
+          "conf": 0.97,
+          "cycle": 2
+        },
+        {
+          "subq": "When is Celebrity Big Brother coming to CBS?",
+          "answer": "CBS",
+          "conf": 0.974,
+          "cycle": 3
+        }
+      ]
+    },
+    {
+      "qid": "musique_3hop1__161507_160713_77246",
+      "question_type": "3hop",
+      "all_at_5": 0.0,
+      "all_at_20": 1.0,
+      "num_dag_nodes": 5,
+      "theta_cycles": 5,
+      "question": "What is the meaning of the word that is also a majority religion in the area that became India when the country where Masherbrum is located was created in the Arabic dictionary?",
+      "instantiated_subqueries": [
+        "What is the country where Masherbrum is located was created in the Arabic dictionary?",
+        "What is the area that became India when Pakistan?",
+        "What is the majority religion in Partition of India?",
+        "What is the word that is also Hindu or Muslim?",
+        "What is the meaning of Greeks?"
+      ],
+      "verified_slots": [
+        {
+          "subq": "What is the area that became India when Pakistan?",
+          "answer": "Pakistan",
+          "conf": 0.713,
+          "cycle": 2
+        },
+        {
+          "subq": "What is the majority religion in Partition of India?",
+          "answer": "Partition of India",
+          "conf": 0.62,
+          "cycle": 3
+        },
+        {
+          "subq": "What is the word that is also Hindu or Muslim?",
+          "answer": "Hindu or Muslim",
+          "conf": 0.954,
+          "cycle": 4
+        },
+        {
+          "subq": "What is the meaning of Greeks?",
+          "answer": "Greeks",
+          "conf": 0.62,
+          "cycle": 5
+        }
+      ]
+    },
+    {
+      "qid": "musique_4hop3__439878_88460_30152_20999",
+      "question_type": "4hop",
+      "all_at_5": 0.0,
+      "all_at_20": 1.0,
+      "num_dag_nodes": 4,
+      "theta_cycles": 4,
+      "question": "How were people from whom new coins were a proclamation of independence by the Somali Muslim Ajuran Empire expelled from the natural boundary between Thailand and Ban Kenpha's country?",
+      "instantiated_subqueries": [
+        "What is Ban Kenpha's country?",
+        "What is people from whom new coins were a proclamation of independence by the Somali Muslim Ajuran Empire?",
+        "What is the natural boundary between Thailand and Laos?",
+        "How were the Portuguese expelled from Myanmar and Laos, to the east by Laos and Cambodia?"
+      ],
+      "verified_slots": [
+        {
+          "subq": "What is the natural boundary between Thailand and Laos?",
+          "answer": "Laos",
+          "conf": 0.932,
+          "cycle": 2
+        },
+        {
+          "subq": "How were the Portuguese expelled from Myanmar and Laos, to the east by Laos and Cambodia?",
+          "answer": "Myanmar and Laos, to the east by Laos and Cambodia | the Portuguese",
+          "conf": 0.751,
+          "cycle": 3
+        }
+      ]
+    },
+    {
+      "qid": "musique_4hop1__570103_49925_13759_736921",
+      "question_type": "4hop",
+      "all_at_5": 0.0,
+      "all_at_20": 1.0,
+      "num_dag_nodes": 4,
+      "theta_cycles": 4,
+      "question": "Where is the district that the person who wanted to reform and address Brian Nobles's religion preached a sermon on Marian devotion before his death located?",
+      "instantiated_subqueries": [
+        "What is Brian Nobles's religion?",
+        "Who is the person who wanted to reform and address Roman Catholic?",
+        "What is the district that Luther preached a sermon on Marian devotion before his death?",
+        "Where is Wittenberg located?"
+      ],
+      "verified_slots": [
+        {
+          "subq": "Who is the person who wanted to reform and address Roman Catholic?",
+          "answer": "Roman Catholic",
+          "conf": 0.843,
+          "cycle": 2
+        },
+        {
+          "subq": "What is the district that Luther preached a sermon on Marian devotion before his death?",
+          "answer": "Luther",
+          "conf": 0.758,
+          "cycle": 3
+        },
+        {
+          "subq": "Where is Wittenberg located?",
+          "answer": "Wittenberg",
+          "conf": 0.62,
+          "cycle": 4
+        }
+      ]
+    },
+    {
+      "qid": "musique_3hop1__105837_160713_77246",
+      "question_type": "3hop",
+      "all_at_5": 0.0,
+      "all_at_20": 1.0,
+      "num_dag_nodes": 5,
+      "theta_cycles": 5,
+      "question": "what is meaning of the word that is a majority religion of the area that became India when the country origin of Mizraab was created in Arabic dictionary?",
+      "instantiated_subqueries": [
+        "What is the country origin of Mizraab?",
+        "What is the area that became India when Pakistan?",
+        "What is the majority religion of Partition of India?",
+        "What is the word that is Hindu or Muslim?",
+        "what is meaning of Greeks was created in Arabic dictionary?"
+      ],
+      "verified_slots": [
+        {
+          "subq": "What is the area that became India when Pakistan?",
+          "answer": "Pakistan",
+          "conf": 0.967,
+          "cycle": 2
+        },
+        {
+          "subq": "What is the majority religion of Partition of India?",
+          "answer": "Partition of India",
+          "conf": 0.62,
+          "cycle": 3
+        },
+        {
+          "subq": "What is the word that is Hindu or Muslim?",
+          "answer": "Hindu or Muslim",
+          "conf": 0.94,
+          "cycle": 4
+        },
+        {
+          "subq": "what is meaning of Greeks was created in Arabic dictionary?",
+          "answer": "Greeks",
+          "conf": 0.62,
+          "cycle": 5
+        }
+      ]
+    },
+    {
+      "qid": "musique_4hop3__577443_88460_30152_20999",
+      "question_type": "4hop",
+      "all_at_5": 0.0,
+      "all_at_20": 1.0,
+      "num_dag_nodes": 4,
+      "theta_cycles": 4,
+      "question": "How were people from whom new coins were a proclamation of independence by the Somali Muslim Ajuran Empire expelled from the natural boundary between Thailand and Tham Pha's country?",
+      "instantiated_subqueries": [
+        "What is Tham Pha's country?",
+        "What is people from whom new coins were a proclamation of independence by the Somali Muslim Ajuran Empire?",
+        "What is the natural boundary between Thailand and Laos?",
+        "How were the Portuguese expelled from Myanmar?"
+      ],
+      "verified_slots": [
+        {
+          "subq": "What is the natural boundary between Thailand and Laos?",
+          "answer": "Laos",
+          "conf": 0.964,
+          "cycle": 2
+        },
+        {
+          "subq": "How were the Portuguese expelled from Myanmar?",
+          "answer": "Myanmar | the Portuguese",
+          "conf": 0.835,
+          "cycle": 3
+        }
+      ]
+    },
+    {
+      "qid": "musique_4hop3__857_846_326964_7713",
+      "question_type": "4hop",
+      "all_at_5": 0.0,
+      "all_at_20": 1.0,
+      "num_dag_nodes": 5,
+      "theta_cycles": 5,
+      "question": "How long had the city where the Yongle emperor greeted the person to whom the edict was addressed been the capitol of Yaxing Coach's headquarters location?",
+      "instantiated_subqueries": [
+        "What is Yaxing Coach's headquarters location?",
+        "What is the capitol of Yangzhou?",
+        "What is the person to whom the edict was addressed been Jiangsu?",
+        "What is the city where the Yongle emperor greeted Yang Longyan?",
+        "How long had Sino-Tibetan relations during the Ming dynasty?"
+      ],
+      "verified_slots": [
+        {
+          "subq": "What is the capitol of Yangzhou?",
+          "answer": "Yangzhou",
+          "conf": 0.97,
+          "cycle": 2
+        },
+        {
+          "subq": "What is the person to whom the edict was addressed been Jiangsu?",
+          "answer": "Jiangsu",
+          "conf": 0.834,
+          "cycle": 3
+        },
+        {
+          "subq": "What is the city where the Yongle emperor greeted Yang Longyan?",
+          "answer": "Yang Longyan",
+          "conf": 0.62,
+          "cycle": 4
+        },
+        {
+          "subq": "How long had Sino-Tibetan relations during the Ming dynasty?",
+          "answer": "Sino-Tibetan relations during the Ming dynasty",
+          "conf": 0.62,
+          "cycle": 5
+        }
+      ]
+    },
+    {
+      "qid": "musique_4hop2__161602_474028_88460_21057",
+      "question_type": "4hop",
+      "all_at_5": 0.0,
+      "all_at_20": 1.0,
+      "num_dag_nodes": 4,
+      "theta_cycles": 4,
+      "question": "During British rule, what wood was mostly produced in the nation that's the boundary between the host of the 2020 AFC U-23 Championship qualification, and the nation containing A Don?",
+      "instantiated_subqueries": [
+        "What is the nation containing A Don?",
+        "What is the host of the 2020 AFC U-23?",
+        "What is the nation that 's the boundary between Thailand Championship qualification, and Laos?",
+        "During British rule, what wood was mostly produced in Myanmar and Laos, to the east by Laos and Cambodia?"
+      ],
+      "verified_slots": [
+        {
+          "subq": "What is the nation that 's the boundary between Thailand Championship qualification, and Laos?",
+          "answer": "Laos | Thailand",
+          "conf": 0.798,
+          "cycle": 2
+        },
+        {
+          "subq": "During British rule, what wood was mostly produced in Myanmar and Laos, to the east by Laos and Cambodia?",
+          "answer": "Myanmar and Laos, to the east by Laos and Cambodia",
+          "conf": 0.871,
+          "cycle": 3
+        }
+      ]
+    }
+  ]
+}
